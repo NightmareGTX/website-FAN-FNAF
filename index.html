@@ -178,14 +178,19 @@ body.booting{overflow:hidden}
 .boot-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:right;background:linear-gradient(90deg,#f4b942,#ed354b);animation:bootLoad 2.4s ease-in-out forwards}
 .boot-enter{min-width:190px;min-height:49px;border:1px solid #ff6575;border-radius:12px;padding:10px 20px;background:linear-gradient(120deg,#a51f35,#ed354b);color:white;font-weight:900;cursor:pointer;box-shadow:0 0 28px #ed354b33;transition:transform .2s,box-shadow .2s}
 .boot-enter:hover{transform:translateY(-2px);box-shadow:0 0 35px #ed354b66}
-.boot-enter:focus-visible,#sound-toggle:focus-visible{outline:2px solid #50d5dc;outline-offset:4px}
 .boot-status{display:block;margin-top:16px;color:#718092;font: .68rem/1.6 monospace;letter-spacing:2px}
-#sound-toggle{position:fixed;z-index:10000;left:14px;bottom:14px;min-width:48px;min-height:48px;border:1px solid #75404a;border-radius:50%;background:#111622ed;color:#fff;box-shadow:0 5px 22px #0009;cursor:pointer;font-size:1.1rem;backdrop-filter:blur(10px)}
-#sound-toggle[aria-pressed="true"]{border-color:#ed354b;box-shadow:0 0 18px #ed354b55}
 @keyframes bootLoad{to{transform:scaleX(1)}}
 @keyframes bootFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
 @keyframes bootScan{from{transform:translateY(-10%)}to{transform:translateY(10%)}}
 @media(prefers-reduced-motion:reduce){#boot-screen,#boot-screen:before,.boot-logo,.boot-progress span{animation:none!important;transition:none!important}.boot-progress span{transform:scaleX(1)}}
+
+
+.story-music-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 18px;padding:13px 15px;border:1px solid #693344;border-radius:14px;background:linear-gradient(120deg,#21131d,#111a27)}
+.story-music-control p{margin:0;color:#b9c4d3;font-size:.86rem}
+#story-music-toggle{min-height:44px;padding:9px 16px;border:1px solid #ed354b;border-radius:10px;background:#35151d;color:#fff;font-weight:800;cursor:pointer}
+#story-music-toggle:hover{box-shadow:0 0 18px #ed354b44}
+#story-music-toggle:focus-visible{outline:2px solid #50d5dc;outline-offset:3px}
+.story-chapter[open]{border-color:#874050;box-shadow:0 0 22px #ed354b12}
 
 </style>
 </head>
@@ -202,8 +207,6 @@ body.booting{overflow:hidden}
   <small class="boot-status">SYSTEM READY · ARCHIVE INITIALIZED</small>
  </div>
 </div>
-<button id="sound-toggle" type="button" aria-label="تشغيل المؤثرات الصوتية" aria-pressed="false" title="تشغيل أو كتم المؤثرات">🔇</button>
-
 <a class="skip-link" href="#home">تخطَّ إلى المحتوى</a><header class="top"><div class="wrap nav"><a class="brand" href="#home"><img class="brand-mark" src="assets/freddy-original.svg" alt="Freddy mascot" width="42" height="42"><span>FNAF <b>FAN</b> ARCHIVES</span></a><button class="menu" id="menu" type="button" aria-label="فتح القائمة" aria-controls="links" aria-expanded="false">☰</button><nav class="links" id="links" aria-label="القائمة الرئيسية"><a href="#home" aria-current="page">الرئيسية</a><a href="#games">الألعاب</a><a href="#characters">الشخصيات</a><a href="#story">القصة الكاملة</a><a href="#books">الكتب</a><a href="#movies">الأفلام</a><a href="#quiz">الأسئلة</a></nav></div></header>
 <main id="home">
 <section class="wrap hero"><div><div class="eyebrow">WELCOME TO THE FAZBEAR ARCHIVES</div><h1>ادخل عالم <span>FIVE NIGHTS</span><br>AT FREDDY'S</h1><p>أرشيف عربي لعالم فناف؛ اكتشف الألعاب والشخصيات والكتب والأفلام، وتتبع الحكاية والأسرار بنفسك. جهّز مصباحك… وابدأ الاستكشاف.</p><div class="actions"><a class="btn" href="#games">ابدأ الاستكشاف</a><a class="btn alt" href="#characters">اكتشف الشخصيات</a></div></div><div class="poster"><img class="hero-freddy" src="assets/freddy-original.svg" alt="رسم أصلي مستوحى من فريدي فازبير" loading="eager"><small>FAZBEAR ENTERTAINMENT</small></div></section>
@@ -237,6 +240,7 @@ body.booting{overflow:hidden}
 <div class="story-intro">
 <h3>قبل فتح الملفات</h3>
 <p>هذه إعادة سرد أصلية لأحداث الألعاب، وليست نصًا منقولًا منها. ستجد في كل فصل وقت الأحداث التقريبي، ومكانها، والشخصيات الرئيسية، ثم القصة بتسلسلها. بعض التواريخ مستنتجة من القرائن وليست مكتوبة صراحة في اللعبة؛ لذلك نضع علامة «تقريبي» عندما لا يوجد تاريخ محسوم.</p>
+<div class="story-music-control"><p id="story-music-status" aria-live="polite">موسيقى أجواء أصلية تتغير مع كل ملف قصصي.</p><button id="story-music-toggle" type="button" aria-pressed="false">إيقاف الموسيقى</button></div>
 <div class="story-index"><a href="#story-1">1 — FNAF 1</a><a href="#story-2">2 — FNAF 2</a><a href="#story-3">3 — FNAF 3</a><a href="#story-4">4 — FNAF 4</a><a href="#story-5">5 — Sister Location</a><a href="#story-6">6 — Pizzeria Simulator</a></div>
 </div>
 <div class="story-chapters">
@@ -373,56 +377,62 @@ body.booting{overflow:hidden}
 <footer><div class="wrap"><b>FNAF FAN ARCHIVES</b><p>© 2026 FNAF FAN ARCHIVES — جميع الحقوق محفوظة لمحتوى وتصميم الموقع الأصلي.</p><p>Five Nights at Freddy's وشخصياتها وأسماؤها وعلاماتها مملوكة لأصحاب الحقوق. هذا موقع جماهيري غير رسمي، ولا يتبع رسميًا لصنّاع السلسلة أو أصحاب علاماتها.</p><p class="note">صُنع بواسطة مجتمع محبي فناف.</p></div></footer>
 <script>
 
-/* Optional synthesized UI sounds: no external audio files or autoplay. */
+
+/* Original synthesized ambience for each story chapter. No game soundtrack is embedded. */
 (()=>{
- const boot=document.getElementById('boot-screen');
- const enter=document.getElementById('boot-enter');
- const toggle=document.getElementById('sound-toggle');
- if(!boot||!enter||!toggle)return;
- let audioOn=false,ctx=null;
- const makeContext=()=>{
-  const AudioContext=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContext)return null;
-  if(!ctx)ctx=new AudioContext();
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-  return ctx;
+ const chapters=[...document.querySelectorAll('.story-chapter')];
+ const button=document.getElementById('story-music-toggle');
+ const status=document.getElementById('story-music-status');
+ if(!button||!status||!chapters.length)return;
+ const themes=[
+  {name:'FNAF 1 — أجواء المطعم القديم',notes:[110,164.81,146.83,98],wave:'sine',tempo:1900},
+  {name:'FNAF 2 — أجواء الفرع الجديد',notes:[130.81,196,174.61,116.54],wave:'triangle',tempo:1550},
+  {name:'FNAF 3 — أجواء Fazbear’s Fright',notes:[92.5,138.59,103.83,155.56],wave:'sawtooth',tempo:2200},
+  {name:'FNAF 4 — أجواء الكوابيس',notes:[123.47,185,110,164.81],wave:'sine',tempo:1750},
+  {name:'Sister Location — أجواء المنشأة',notes:[146.83,220,174.61,207.65],wave:'triangle',tempo:1450},
+  {name:'Pizzeria Simulator — أجواء الفصل الأخير',notes:[103.83,155.56,130.81,196],wave:'sine',tempo:2050}
+ ];
+ let context=null,master=null,timer=null,active=-1,muted=false;
+ const getContext=()=>{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!context){context=new AC();master=context.createGain();master.gain.value=.22;master.connect(context.destination)}
+  if(context.state==='suspended')context.resume().catch(()=>{});return context;
  };
- const tone=(frequency,duration,type='sine',volume=.025,delay=0)=>{
-  if(!audioOn)return;
-  const c=makeContext();if(!c)return;
-  const osc=c.createOscillator(),gain=c.createGain(),start=c.currentTime+delay;
-  osc.type=type;osc.frequency.setValueAtTime(frequency,start);
-  gain.gain.setValueAtTime(.0001,start);
-  gain.gain.exponentialRampToValueAtTime(volume,start+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-  osc.connect(gain);gain.connect(c.destination);
-  osc.start(start);osc.stop(start+duration+.025);
+ const playNote=(frequency,wave,when,duration)=>{
+  if(!context||!master||muted)return;
+  const osc=context.createOscillator(),gain=context.createGain(),filter=context.createBiquadFilter();
+  osc.type=wave;osc.frequency.setValueAtTime(frequency,when);filter.type='lowpass';filter.frequency.value=520;
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(.035,when+.35);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+duration+.05);
  };
- const clickSound=()=>{tone(620,.055,'square',.012);tone(880,.07,'sine',.009,.035)};
- const enterSound=()=>{tone(180,.22,'sawtooth',.018);tone(360,.28,'sine',.018,.08);tone(540,.22,'sine',.012,.17)};
- toggle.addEventListener('click',()=>{
-  audioOn=!audioOn;
-  toggle.setAttribute('aria-pressed',String(audioOn));
-  toggle.textContent=audioOn?'🔊':'🔇';
-  toggle.setAttribute('aria-label',audioOn?'كتم المؤثرات الصوتية':'تشغيل المؤثرات الصوتية');
-  if(audioOn){makeContext();clickSound()}
+ const stop=()=>{
+  if(timer){clearInterval(timer);timer=null}
+  if(master&&context){const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(0,now,.08)}
+  active=-1;button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');status.textContent='الموسيقى متوقفة.';
+ };
+ const start=index=>{
+  if(muted||!chapters[index])return;
+  const c=getContext();if(!c){status.textContent='المتصفح لا يدعم تشغيل الصوت.';return}
+  if(timer)clearInterval(timer);active=index;master.gain.cancelScheduledValues(c.currentTime);master.gain.setTargetAtTime(.22,c.currentTime,.3);
+  const theme=themes[index];let step=0;
+  const pulse=()=>{
+   if(active!==index||muted)return;
+   const now=c.currentTime,base=theme.notes[step%theme.notes.length];
+   playNote(base,theme.wave,now,1.7);if(step%2===0)playNote(base*1.5,'sine',now+.08,1.15);step++;
+  };
+  pulse();timer=setInterval(pulse,theme.tempo);button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');
+  status.textContent='يعمل الآن: '+theme.name+' — موسيقى أصلية.';
+ };
+ chapters.forEach((chapter,index)=>chapter.addEventListener('toggle',()=>{
+  if(chapter.open){chapters.forEach((other,i)=>{if(i!==index)other.open=false});if(!muted)start(index)}
+  else if(active===index)stop();
+ }));
+ button.addEventListener('click',()=>{
+  muted=!muted;
+  if(muted){stop();button.textContent='تشغيل الموسيقى';button.setAttribute('aria-pressed','true');status.textContent='تم إيقاف الموسيقى.'}
+  else{const openIndex=chapters.findIndex(ch=>ch.open);if(openIndex>=0)start(openIndex);else{button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');status.textContent='افتح أي ملف قصصي لتشغيل موسيقاه.'}}
  });
- const leave=()=>{
-  if(boot.classList.contains('boot-leaving'))return;
-  if(audioOn)enterSound();
-  boot.classList.add('boot-leaving');
-  document.body.classList.remove('booting');
-  boot.setAttribute('aria-hidden','true');
-  window.setTimeout(()=>boot.remove(),850);
- };
- enter.addEventListener('click',leave);
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!boot.classList.contains('boot-leaving'))leave();
- });
- document.addEventListener('click',e=>{
-  if(!audioOn||e.target.closest('#sound-toggle')||e.target.closest('#boot-enter'))return;
-  if(e.target.closest('button,a,.topic,.filters button'))clickSound();
- },true);
+ status.textContent='افتح ملفًا قصصيًا لتشغيل موسيقاه الأصلية.';
 })();
 
 const menu=document.getElementById('menu'),links=document.getElementById('links');
