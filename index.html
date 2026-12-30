@@ -162,9 +162,48 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 
 
 
+
+/* FNAF startup screen and optional sound effects */
+body.booting{overflow:hidden}
+#boot-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#39131d 0%,#100b12 42%,#050609 78%);color:#f5f0f1;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+#boot-screen.boot-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#boot-screen:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#fff0 0 3px,#fff08 4px,#fff0 5px);opacity:.14;animation:bootScan 8s linear infinite}
+#boot-screen:after{content:"";position:absolute;inset:8%;border:1px solid #ed354b30;box-shadow:inset 0 0 90px #ed354b0b,0 0 55px #ed354b12;pointer-events:none}
+.boot-content{position:relative;z-index:1;width:min(560px,88%);text-align:center;padding:28px 20px}
+.boot-logo{width:clamp(112px,24vw,170px);height:clamp(112px,24vw,170px);object-fit:contain;filter:drop-shadow(0 0 20px #ed354b88);animation:bootFloat 3s ease-in-out infinite}
+.boot-kicker{margin:12px 0 0;color:#f4b942;letter-spacing:4px;font-size:.72rem;font-weight:900}
+.boot-title{font-size:clamp(1.7rem,6vw,3.1rem);line-height:1.25;margin:8px 0;color:#fff;text-shadow:0 0 24px #ed354b77;letter-spacing:1px}
+.boot-subtitle{color:#b9aeb4;font-size:.88rem;margin:7px 0 22px}
+.boot-progress{height:4px;width:min(300px,85%);margin:0 auto 18px;background:#31202a;border-radius:20px;overflow:hidden}
+.boot-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:right;background:linear-gradient(90deg,#f4b942,#ed354b);animation:bootLoad 2.4s ease-in-out forwards}
+.boot-enter{min-width:190px;min-height:49px;border:1px solid #ff6575;border-radius:12px;padding:10px 20px;background:linear-gradient(120deg,#a51f35,#ed354b);color:white;font-weight:900;cursor:pointer;box-shadow:0 0 28px #ed354b33;transition:transform .2s,box-shadow .2s}
+.boot-enter:hover{transform:translateY(-2px);box-shadow:0 0 35px #ed354b66}
+.boot-enter:focus-visible,#sound-toggle:focus-visible{outline:2px solid #50d5dc;outline-offset:4px}
+.boot-status{display:block;margin-top:16px;color:#718092;font: .68rem/1.6 monospace;letter-spacing:2px}
+#sound-toggle{position:fixed;z-index:10000;left:14px;bottom:14px;min-width:48px;min-height:48px;border:1px solid #75404a;border-radius:50%;background:#111622ed;color:#fff;box-shadow:0 5px 22px #0009;cursor:pointer;font-size:1.1rem;backdrop-filter:blur(10px)}
+#sound-toggle[aria-pressed="true"]{border-color:#ed354b;box-shadow:0 0 18px #ed354b55}
+@keyframes bootLoad{to{transform:scaleX(1)}}
+@keyframes bootFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
+@keyframes bootScan{from{transform:translateY(-10%)}to{transform:translateY(10%)}}
+@media(prefers-reduced-motion:reduce){#boot-screen,#boot-screen:before,.boot-logo,.boot-progress span{animation:none!important;transition:none!important}.boot-progress span{transform:scaleX(1)}}
+
 </style>
 </head>
-<body>
+<body class="booting">
+
+<div id="boot-screen" role="dialog" aria-modal="true" aria-labelledby="boot-title">
+ <div class="boot-content">
+  <img class="boot-logo" src="assets/freddy-original.svg" alt="شعار فناف">
+  <div class="boot-kicker">FAZBEAR ENTERTAINMENT PRESENTS</div>
+  <h1 class="boot-title" id="boot-title">FNAF FAN ARCHIVES</h1>
+  <p class="boot-subtitle">كل سر له حكاية… هل أنت مستعد لاكتشافها؟</p>
+  <div class="boot-progress" aria-hidden="true"><span></span></div>
+  <button class="boot-enter" id="boot-enter" type="button">دخول الأرشيف</button>
+  <small class="boot-status">SYSTEM READY · ARCHIVE INITIALIZED</small>
+ </div>
+</div>
+<button id="sound-toggle" type="button" aria-label="تشغيل المؤثرات الصوتية" aria-pressed="false" title="تشغيل أو كتم المؤثرات">🔇</button>
+
 <a class="skip-link" href="#home">تخطَّ إلى المحتوى</a><header class="top"><div class="wrap nav"><a class="brand" href="#home"><img class="brand-mark" src="assets/freddy-original.svg" alt="Freddy mascot" width="42" height="42"><span>FNAF <b>FAN</b> ARCHIVES</span></a><button class="menu" id="menu" type="button" aria-label="فتح القائمة" aria-controls="links" aria-expanded="false">☰</button><nav class="links" id="links" aria-label="القائمة الرئيسية"><a href="#home" aria-current="page">الرئيسية</a><a href="#games">الألعاب</a><a href="#characters">الشخصيات</a><a href="#story">القصة الكاملة</a><a href="#books">الكتب</a><a href="#movies">الأفلام</a><a href="#quiz">الأسئلة</a></nav></div></header>
 <main id="home">
 <section class="wrap hero"><div><div class="eyebrow">WELCOME TO THE FAZBEAR ARCHIVES</div><h1>ادخل عالم <span>FIVE NIGHTS</span><br>AT FREDDY'S</h1><p>أرشيف عربي لعالم فناف؛ اكتشف الألعاب والشخصيات والكتب والأفلام، وتتبع الحكاية والأسرار بنفسك. جهّز مصباحك… وابدأ الاستكشاف.</p><div class="actions"><a class="btn" href="#games">ابدأ الاستكشاف</a><a class="btn alt" href="#characters">اكتشف الشخصيات</a></div></div><div class="poster"><img class="hero-freddy" src="assets/freddy-original.svg" alt="رسم أصلي مستوحى من فريدي فازبير" loading="eager"><small>FAZBEAR ENTERTAINMENT</small></div></section>
@@ -333,6 +372,59 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 </main>
 <footer><div class="wrap"><b>FNAF FAN ARCHIVES</b><p>© 2026 FNAF FAN ARCHIVES — جميع الحقوق محفوظة لمحتوى وتصميم الموقع الأصلي.</p><p>Five Nights at Freddy's وشخصياتها وأسماؤها وعلاماتها مملوكة لأصحاب الحقوق. هذا موقع جماهيري غير رسمي، ولا يتبع رسميًا لصنّاع السلسلة أو أصحاب علاماتها.</p><p class="note">صُنع بواسطة مجتمع محبي فناف.</p></div></footer>
 <script>
+
+/* Optional synthesized UI sounds: no external audio files or autoplay. */
+(()=>{
+ const boot=document.getElementById('boot-screen');
+ const enter=document.getElementById('boot-enter');
+ const toggle=document.getElementById('sound-toggle');
+ if(!boot||!enter||!toggle)return;
+ let audioOn=false,ctx=null;
+ const makeContext=()=>{
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext)return null;
+  if(!ctx)ctx=new AudioContext();
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  return ctx;
+ };
+ const tone=(frequency,duration,type='sine',volume=.025,delay=0)=>{
+  if(!audioOn)return;
+  const c=makeContext();if(!c)return;
+  const osc=c.createOscillator(),gain=c.createGain(),start=c.currentTime+delay;
+  osc.type=type;osc.frequency.setValueAtTime(frequency,start);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(gain);gain.connect(c.destination);
+  osc.start(start);osc.stop(start+duration+.025);
+ };
+ const clickSound=()=>{tone(620,.055,'square',.012);tone(880,.07,'sine',.009,.035)};
+ const enterSound=()=>{tone(180,.22,'sawtooth',.018);tone(360,.28,'sine',.018,.08);tone(540,.22,'sine',.012,.17)};
+ toggle.addEventListener('click',()=>{
+  audioOn=!audioOn;
+  toggle.setAttribute('aria-pressed',String(audioOn));
+  toggle.textContent=audioOn?'🔊':'🔇';
+  toggle.setAttribute('aria-label',audioOn?'كتم المؤثرات الصوتية':'تشغيل المؤثرات الصوتية');
+  if(audioOn){makeContext();clickSound()}
+ });
+ const leave=()=>{
+  if(boot.classList.contains('boot-leaving'))return;
+  if(audioOn)enterSound();
+  boot.classList.add('boot-leaving');
+  document.body.classList.remove('booting');
+  boot.setAttribute('aria-hidden','true');
+  window.setTimeout(()=>boot.remove(),850);
+ };
+ enter.addEventListener('click',leave);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!boot.classList.contains('boot-leaving'))leave();
+ });
+ document.addEventListener('click',e=>{
+  if(!audioOn||e.target.closest('#sound-toggle')||e.target.closest('#boot-enter'))return;
+  if(e.target.closest('button,a,.topic,.filters button'))clickSound();
+ },true);
+})();
+
 const menu=document.getElementById('menu'),links=document.getElementById('links');
 const closeMenu=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')};
 menu.setAttribute('aria-expanded','false');
