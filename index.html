@@ -655,11 +655,6 @@ const loadCharacterImages=async()=>{
 loadCharacterImages();
 
 const search=document.getElementById('charSearch'),cards=[...document.querySelectorAll('.character')];let kind='all';function filterChars(){const q=search.value.trim().toLowerCase();cards.forEach(c=>c.classList.toggle('hidden',!(kind==='all'||c.dataset.kind===kind)||!c.dataset.name.includes(q)&&!c.innerText.toLowerCase().includes(q)));document.querySelectorAll('.roster-group').forEach(g=>g.classList.toggle('hidden',!g.querySelector('.roster-name:not(.hidden)')))}search.addEventListener('input',filterChars);document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;filterChars()}));
-return}
- if(!answered){feedback.textContent='اختر إجابة أولًا.';return}
- if(qi<quiz.length-1){qi++;showQ()}
- else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='أحسنت! يمكنك إعادة الاختبار.';next.textContent='إعادة الاختبار';next.dataset.restart='true'}
-});showQ();
 
 const bank={
 games:[
