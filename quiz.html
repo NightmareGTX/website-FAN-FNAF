@@ -34,7 +34,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 <section class="wrap panel">
 <label class="label" id="topicLabel">اختر قسم الأسئلة</label>
 <div class="topics" role="group" aria-labelledby="topicLabel">
-<button class="topic active" data-topic="all">كل الأقسام</button><button class="topic" data-topic="games">الألعاب</button><button class="topic" data-topic="characters">الشخصيات</button><button class="topic" data-topic="lore">القصة والعالم</button><button class="topic" data-topic="books">الكتب</button><button class="topic" data-topic="movies">الأفلام</button>
+<button class="topic active" data-topic="all">كل الأقسام</button>
+<button class="topic" data-topic="games">الألعاب</button>
+<button class="topic" data-topic="characters">الشخصيات</button>
+<button class="topic" data-topic="story">القصة والأحداث</button>
+<button class="topic" data-topic="restaurants">المطاعم</button>
+<button class="topic" data-topic="places">الأماكن والمواقع</button>
+<button class="topic" data-topic="books">الكتب</button>
+<button class="topic" data-topic="movies">الأفلام</button>
 </div>
 <div class="quiz" aria-live="polite">
 <div class="meta"><span class="tag" id="category">كل الأقسام</span><span id="counter">السؤال 1</span></div>
@@ -59,22 +66,40 @@ games:[
 {q:'في أي مكان يعمل اللاعب غالبًا في اللعبة الأولى؟',a:['مكتب الحارس','مسرح الحفلات','المطبخ','مخزن الألعاب'],c:0},
 {q:'ما اسم منطقة فوكسي في اللعبة الأولى؟',a:['Pirate Cove','Prize Corner','Parts & Service','Show Stage'],c:0},
 {q:'أي لعبة قدمت شخصية Balloon Boy لأول مرة؟',a:['FNaF 2','FNaF 3','FNaF 4','Sister Location'],c:0},
-{q:'ما الاسم الكامل للعبة المعروفة اختصارًا بـ FFPS؟',a:['Freddy Fazbear’s Pizzeria Simulator','Fazbear Family Pizza Show','Freddy’s Final Pizza Story','Fazbear Fun Park Simulator'],c:0},
-{q:'أي لعبة تدور أحداثها داخل مركز ترفيهي ضخم؟',a:['Security Breach','FNaF 3','FNaF 4','FNaF 2'],c:0}
+{q:'ما الاسم الكامل للعبة FFPS؟',a:['Freddy Fazbear’s Pizzeria Simulator','Fazbear Family Pizza Show','Freddy’s Final Pizza Story','Fazbear Fun Park Simulator'],c:0},
+{q:'أي لعبة تدور أحداثها داخل مركز ترفيهي ضخم؟',a:['Security Breach','FNaF 3','FNaF 4','FNaF 2'],c:0},
+{q:'في أي لعبة يتحكم اللاعب غالبًا في طفل داخل منزله؟',a:['FNaF 4','FNaF 1','FNaF 3','Pizzeria Simulator'],c:0}
 ],
 characters:[
 {q:'من هو الدب الرئيسي في السلسلة؟',a:['Freddy Fazbear','Bonnie','Foxy','Balloon Boy'],c:0},
 {q:'أي شخصية ترتبط عادةً بالقرصنة؟',a:['Foxy','Chica','Toy Freddy','The Puppet'],c:0},
 {q:'ما اسم الدمية الغامضة في FNaF 2؟',a:['The Puppet','Mangle','JJ','Bidybab'],c:0},
-{q:'أي شخصية آلية تشتهر بآلة موسيقية على شكل صندوق؟',a:['The Puppet','Montgomery Gator','Roxanne Wolf','Ballora'],c:0},
-{q:'ما اسم الدب الذهبي الغامض؟',a:['Golden Freddy','Toy Freddy','Lefty','Helpy'],c:0}
+{q:'أي شخصية تشتهر بالعزف على آلة موسيقية؟',a:['The Puppet','Montgomery Gator','Roxanne Wolf','Balloon Boy'],c:0},
+{q:'ما اسم الدب الذهبي الغامض؟',a:['Golden Freddy','Toy Freddy','Lefty','Helpy'],c:0},
+{q:'ما اسم أخت Michael Afton؟',a:['Elizabeth Afton','Vanessa Afton','Cassidy Afton','Charlotte Afton'],c:0}
 ],
-lore:[
-{q:'ما اسم شركة المطاعم المرتبطة بعالم فناف؟',a:['Fazbear Entertainment','Afton Robotics فقط','Freddy Studios','Bonnie Industries'],c:0},
-{q:'ما طبيعة المكان الذي تدور فيه أحداث اللعبة الأولى؟',a:['مطعم بيتزا','مدرسة','مستشفى','محطة قطار'],c:0},
-{q:'من العائلة المحورية في كثير من أحداث القصة؟',a:['عائلة Afton','عائلة Smith','عائلة Emily فقط','عائلة Schmidt فقط'],c:0},
-{q:'ما الذي يستخدمه الحارس لمراقبة الغرف في اللعبة الأولى؟',a:['كاميرات المراقبة','مرآة سحرية','هاتف فضائي','روبوت مرافق'],c:0},
-{q:'ما الاسم الذي يطلقه المعجبون عادةً على موقع أحداث FNaF 1؟',a:['Freddy Fazbear’s Pizza','Mega Pizzaplex','Circus Baby’s Rentals','Fazbear’s Fright'],c:0}
+story:[
+{q:'ما اسم العائلة المحورية في كثير من أحداث القصة؟',a:['عائلة Afton','عائلة Smith','عائلة Schmidt فقط','عائلة Williams'],c:0},
+{q:'من هو William Afton في عالم السلسلة؟',a:['شخصية محورية مرتبطة بجرائم وأسرار القصة','حارس أمن في كل الألعاب','مؤلف الكتب','مالك السينما'],c:0},
+{q:'ما الاسم الذي يُطلق على الطفل المعروف بأنه ضحية العضة في FNaF 4؟',a:['Crying Child','Gregory','Jeremy Fitzgerald','Phone Guy'],c:0},
+{q:'ما اسم الدمية المرتبطة بقصة Charlotte Emily؟',a:['The Puppet','Foxy','Ballora','Mangle'],c:0},
+{q:'ما العنصر الغامض الذي يتكرر في نظريات وأحداث السلسلة؟',a:['Remnant','Vibranium','Kryptonite','Animus'],c:0},
+{q:'هل كل تفاصيل قصة فناف مؤكدة بشكل مباشر داخل الألعاب؟',a:['لا، بعض التفاصيل تُترك للتفسير والربط','نعم، كل شيء مشروح بالكامل','القصة لا تحتوي أي أسرار','كل الأحداث في كتاب واحد'],c:0}
+],
+restaurants:[
+{q:'ما اسم مطعم اللعبة الأولى؟',a:['Freddy Fazbear’s Pizza','Fazbear Family Diner','El Chip’s Taco Palace','Fredbear’s Mega Mall'],c:0},
+{q:'ما اسم المطعم الذي ارتبط ببدايات Fredbear وSpring Bonnie؟',a:['Fredbear’s Family Diner','Freddy Fazbear’s Pizza Place','Mega Pizzaplex','Fazbear’s Fright'],c:0},
+{q:'ما اسم المطعم الذي تدور فيه أحداث FNaF 2؟',a:['Freddy Fazbear’s Pizza (الفرع الجديد)','Fredbear’s Family Diner','Circus Baby’s Rentals','Fazbear’s Fright'],c:0},
+{q:'ما اسم المكان الذي يديره اللاعب في Pizzeria Simulator؟',a:['مطعم بيتزا خاص به ضمن اللعبة','مستشفى','مركز شرطة','مدرسة'],c:0},
+{q:'أي مطعم يرتبط بشخصيات Toy في FNaF 2؟',a:['فرع Freddy Fazbear’s Pizza الجديد','Fredbear’s Family Diner القديم','مطعم El Chip','مطعم Fazbear’s Fright'],c:0},
+{q:'ما اسم المطعم الذي يظهر في قصة Into the Pit؟',a:['Jeff’s Pizza','Freddy’s Mega Diner','Circus Baby’s Café','Fazbear’s Fright'],c:0}
+],
+places:[
+{q:'ما اسم المركز الترفيهي الضخم في Security Breach؟',a:['Freddy Fazbear’s Mega Pizzaplex','Fazbear’s Fright','Fredbear’s Family Diner','Circus Baby’s Rentals'],c:0},
+{q:'أين يعمل اللاعب في FNaF 3؟',a:['Fazbear’s Fright','Mega Pizzaplex','Fredbear’s Family Diner','El Chip’s'],c:0},
+{q:'ما اسم المنشأة المرتبطة بأحداث Sister Location؟',a:['Circus Baby’s Entertainment and Rental','Fazbear’s Fright','Freddy’s Mega Pizzaplex','Fredbear’s Diner'],c:0},
+{q:'ما المكان الذي يراقبه اللاعب بالكاميرات في FNaF 1؟',a:['مطعم Freddy Fazbear’s Pizza','مركز تجاري','مدرسة','مطار'],c:0},
+{q:'ما اسم منطقة اللعب التي تضم شخصيات Glamrock في Security Breach؟',a:['Mega Pizzaplex','Pirate Cove','Prize Corner','Parts & Service فقط'],c:0}
 ],
 books:[
 {q:'ما عنوان الرواية الأولى في ثلاثية الروايات الأصلية؟',a:['The Silver Eyes','The Twisted Ones','The Fourth Closet','Into the Pit'],c:0},
@@ -91,7 +116,7 @@ movies:[
 {q:'الفيلم الأول مستوحى أساسًا من أي نوع من الألعاب؟',a:['رعب وبقاء','سباق سيارات','رياضة','ألغاز تعليمية'],c:0}
 ]
 };
-const topicNames={all:'كل الأقسام',games:'الألعاب',characters:'الشخصيات',lore:'القصة والعالم',books:'الكتب',movies:'الأفلام'};
+const topicNames={all:'كل الأقسام',games:'الألعاب',characters:'الشخصيات',story:'القصة والأحداث',restaurants:'المطاعم',places:'الأماكن والمواقع',books:'الكتب',movies:'الأفلام'};
 let topic='all',deck=[],position=0,score=0,total=0,answered=false,started=false;
 const $=id=>document.getElementById(id);
 function shuffle(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
