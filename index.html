@@ -47,6 +47,32 @@
 .book:focus-visible,.roster-name:focus-visible,.filters button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:520px){.roster-names{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-name img,.roster-name .img-fallback{height:125px}.bookgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Neon polish and accessible interactive states */
+:root{--glow-red:0 0 10px #ed354b55,0 0 26px #ed354b22;--glow-cyan:0 0 12px #50d5dc55}
+.top{box-shadow:0 8px 28px #0008,0 1px 0 #ed354b22}
+.brand{transition:text-shadow .2s ease}.brand:hover{text-shadow:0 0 14px #ed354b99}
+.links a{position:relative;transition:color .2s ease,text-shadow .2s ease}
+.links a:hover,.links a:focus-visible{color:#fff;text-shadow:0 0 12px #50d5dc88}
+.btn,.filters button,.answers button,.menu,.image-search-link{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+.btn:hover,.filters button:hover,.answers button:hover,.menu:hover,.image-search-link:hover{box-shadow:var(--glow-red)}
+.btn:active,.filters button:active,.answers button:active,.menu:active{transform:scale(.97)}
+.btn:focus-visible,.menu:focus-visible,.answers button:focus-visible,.filters button:focus-visible,.links a:focus-visible,.search:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.card:hover{box-shadow:0 12px 34px #0008,var(--glow-red);border-color:#ed354b99}
+.poster{isolation:isolate}
+.poster:before{animation:orbitGlow 7s ease-in-out infinite alternate}
+.poster:after{box-shadow:0 0 24px #f4b94233;animation:goldGlow 4s ease-in-out infinite alternate}
+.hero-freddy{transition:filter .3s ease,transform .3s ease}
+.poster:hover .hero-freddy{filter:drop-shadow(0 14px 32px #ed354b55);transform:scale(1.025)}
+.filters button.active{box-shadow:0 0 0 1px #ed354b66,var(--glow-red)}
+.character-image{transition:border-color .2s ease,box-shadow .2s ease}
+.character-image:hover{border-color:#ed354b99;box-shadow:var(--glow-red)}
+.answers button:disabled{opacity:.65;cursor:default;transform:none}
+#feedback{transition:color .2s ease}
+@keyframes orbitGlow{from{transform:scale(.96);opacity:.55}to{transform:scale(1.04);opacity:1}}
+@keyframes goldGlow{from{filter:drop-shadow(0 0 2px #f4b94233)}to{filter:drop-shadow(0 0 12px #f4b94277)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -196,7 +222,13 @@
 </main>
 <footer><div class="wrap"><b>FNAF FAN ARCHIVES</b><p>مشروع جماهيري غير رسمي. Five Nights at Freddy's وشخصياتها وعلاماتها مملوكة لأصحاب الحقوق. هذا الموقع غير تابع رسميًا لصنّاع السلسلة.</p><p class="note">صُنع لمحبي فناف — نسخة أولى قابلة للتوسعة.</p></div></footer>
 <script>
-const menu=document.getElementById('menu'),links=document.getElementById('links');menu.addEventListener('click',()=>links.classList.toggle('open'));links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+const menu=document.getElementById('menu'),links=document.getElementById('links');
+const closeMenu=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+menu.setAttribute('aria-expanded','false');
+menu.addEventListener('click',()=>{const opened=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(opened))});
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+document.addEventListener('click',event=>{if(!event.target.closest('.nav'))closeMenu()});
 
 // Load each character's own lead image from that character's FNAF Wiki page.
 // This avoids guessed filenames and keeps the image tied to the matching character entry.
@@ -215,7 +247,7 @@ const wikiAliases={
  "endo-01":["Endo 01","Endoskeleton (FNaF 1)","Endo-01"],
  "endo-02":["Endo 02","Endoskeleton (FNaF 2)","Endo-02"],
  "minireena 2":["Minireena 2","Minireena"],
- "handunit":["FNaF Sister Location/Handunit/Handunit_Frame1.png"],["HandUnit","Hand Unit"],
+ "handunit":["HandUnit","Hand Unit"],
  "jack-o-bonnie":["Jack-O-Bonnie","Jack O Bonnie"],
  "jack-o-chica":["Jack-O-Chica","Jack O Chica"],
  "nightmarionne":["Nightmarionne","Nightmare Marionette"],
@@ -482,6 +514,11 @@ const loadCharacterImages=async()=>{
 loadCharacterImages();
 
 const search=document.getElementById('charSearch'),cards=[...document.querySelectorAll('.character')];let kind='all';function filterChars(){const q=search.value.trim().toLowerCase();cards.forEach(c=>c.classList.toggle('hidden',!(kind==='all'||c.dataset.kind===kind)||!c.dataset.name.includes(q)&&!c.innerText.toLowerCase().includes(q)));document.querySelectorAll('.roster-group').forEach(g=>g.classList.toggle('hidden',!g.querySelector('.roster-name:not(.hidden)')))}search.addEventListener('input',filterChars);document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;filterChars()}));
-const quiz=[{q:'من هو الدب الذي يحمل اسم المطعم؟',a:['Freddy','Foxy','Bonnie','Balloon Boy'],c:0},{q:'أين كان Foxy يظهر في اللعبة الأولى؟',a:['Pirate Cove','Kitchen','Office','Prize Corner'],c:0},{q:'ما اسم مركز التسوق في Security Breach؟',a:['Mega Pizzaplex','Fazbear Mall','Freddy Park','Circus Center'],c:0},{q:'أي مجموعة كتب تعتمد على قصص قصيرة؟',a:['Fazbear Frights','The Freddy Files','Character Encyclopedia','The Silver Eyes'],c:0}];let qi=0,points=0,answered=false;const question=document.getElementById('question'),answers=document.getElementById('answers'),feedback=document.getElementById('feedback'),next=document.getElementById('next');function showQ(){answered=false;feedback.textContent='';document.getElementById('qnum').textContent='السؤال '+(qi+1)+' من '+quiz.length;question.textContent=quiz[qi].q;answers.innerHTML='';quiz[qi].a.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.addEventListener('click',()=>{if(answered)return;answered=true;if(i===quiz[qi].c){points++;feedback.textContent='إجابة صحيحة! ممتاز.'}else feedback.textContent='ليست الإجابة الصحيحة. الإجابة: '+quiz[qi].a[quiz[qi].c];document.getElementById('score').textContent='النقاط: '+points+'/'+quiz.length;[...answers.children].forEach((x,j)=>x.disabled=true)});answers.appendChild(b)});next.textContent=qi===quiz.length-1?'عرض النتيجة':'السؤال التالي'}next.addEventListener('click',()=>{if(!answered){feedback.textContent='اختر إجابة أولًا.';return}if(qi<quiz.length-1){qi++;showQ()}else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='يمكنك إعادة الاختبار من تحديث الصفحة.';next.classList.add('hidden')}});showQ();
+const quiz=[{q:'من هو الدب الذي يحمل اسم المطعم؟',a:['Freddy','Foxy','Bonnie','Balloon Boy'],c:0},{q:'أين كان Foxy يظهر في اللعبة الأولى؟',a:['Pirate Cove','Kitchen','Office','Prize Corner'],c:0},{q:'ما اسم مركز التسوق في Security Breach؟',a:['Mega Pizzaplex','Fazbear Mall','Freddy Park','Circus Center'],c:0},{q:'أي مجموعة كتب تعتمد على قصص قصيرة؟',a:['Fazbear Frights','The Freddy Files','Character Encyclopedia','The Silver Eyes'],c:0}];let qi=0,points=0,answered=false;const question=document.getElementById('question'),answers=document.getElementById('answers'),feedback=document.getElementById('feedback'),next=document.getElementById('next');function showQ(){answered=false;feedback.textContent='';document.getElementById('qnum').textContent='السؤال '+(qi+1)+' من '+quiz.length;question.textContent=quiz[qi].q;answers.innerHTML='';quiz[qi].a.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.addEventListener('click',()=>{if(answered)return;answered=true;if(i===quiz[qi].c){points++;feedback.textContent='إجابة صحيحة! ممتاز.'}else feedback.textContent='ليست الإجابة الصحيحة. الإجابة: '+quiz[qi].a[quiz[qi].c];document.getElementById('score').textContent='النقاط: '+points+'/'+quiz.length;[...answers.children].forEach((x,j)=>x.disabled=true)});answers.appendChild(b)});next.textContent=qi===quiz.length-1?'عرض النتيجة':'السؤال التالي'}next.addEventListener('click',()=>{
+ if(next.dataset.restart==='true'){qi=0;points=0;answered=false;next.dataset.restart='false';next.classList.remove('hidden');document.getElementById('score').textContent='';showQ();return}
+ if(!answered){feedback.textContent='اختر إجابة أولًا.';return}
+ if(qi<quiz.length-1){qi++;showQ()}
+ else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='أحسنت! يمكنك إعادة الاختبار.';next.textContent='إعادة الاختبار';next.dataset.restart='true'}
+});showQ();
 </script>
 </body></html>
