@@ -318,7 +318,8 @@ const addCharacterImage=(entry,candidates,pageTitle)=>{
  link.rel='noopener noreferrer';
  link.setAttribute('aria-label','افتح مصدر صورة '+entry.label);
  const img=document.createElement('img');
- img.loading='lazy';
+ img.loading=entry.index<8?'eager':'lazy';
+ img.fetchPriority=entry.index<5?'high':'auto';
  img.decoding='async';
  img.referrerPolicy='no-referrer';
  img.alt=entry.label;
@@ -467,6 +468,11 @@ const originalGameImages={
  "the paper pals":["FFPS/Dumpster Diver Weekly Items/Paper Pals/PaperPals_Extras.png"],
  "trash and the gang":["Ultimate Custom Night/Trash and the Gang/Trash and the Gang_Icon.png"],
  "prize king":["FFPS/Rare Finds Auction Items/Prize King/PrizeKing_Icon.png"],
+ "withered freddy":["FNaF 2/Withered Freddy/Corrected/Withered Freddy_Parts & Service_Saturated.png","FNaF 2/Withered Freddy/Withered Freddy_Custom Night Icon.png"],
+ "withered bonnie":["FNaF 2/Withered Bonnie/Corrected/Withered Bonnie_Main Hallway_Saturated.png","FNaF 2/Withered Bonnie/Withered Bonnie_Custom Night Icon.png"],
+ "withered chica":["FNaF 2/Withered Chica/Corrected/Withered Chica_Party Room 2_Saturated.png","FNaF 2/Withered Chica/Withered Chica_Custom Night Icon.png"],
+ "withered foxy":["FNaF 2/Withered Foxy/Corrected/Withered Foxy_Parts & Service_Saturated.png","FNaF 2/Withered Foxy/Withered Foxy_Custom Night Icon.png"],
+ "withered golden freddy":["FNaF 2/Withered Golden Freddy/Corrected/Withered Golden Freddy_Office_Uncropped.png","FNaF 2/Withered Golden Freddy/Withered Golden Freddy_Custom Night Icon.png"],
  "handunit":["FNaF Sister Location/Handunit/Handunit_Frame1.png"],
  "phantom cupcake":["FNaF 3/Shadow Cupcake/Shadow Cupcake.png"],
  "crying child":["FNaF World/Characters/Adventure Crying Child/Adventure Crying Child_Icon.png"],
@@ -487,7 +493,7 @@ const getLaterPartCandidates=async entry=>{
  return paths.map(path=>({url:originalAssetUrl(path),title:path})); 
 };
 const loadCharacterImages=async()=>{
- const entries=characterCards.map(card=>({card,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
+ const entries=characterCards.map((card,index)=>({card,index,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
  for(let offset=0;offset<entries.length;offset+=20){
   const batch=entries.slice(offset,offset+20);
   let pageMap=new Map();
@@ -500,8 +506,10 @@ const loadCharacterImages=async()=>{
   }catch(error){}
   await Promise.all(batch.map(async entry=>{
    let candidates=[];
+   const mappedCandidates=await getLaterPartCandidates(entry);
    const isLater=['phantom','nightmare','sl','ps'].includes(entry.card.dataset.kind);
-   if(isLater)candidates=await getLaterPartCandidates(entry);
+   if(mappedCandidates.length)candidates=mappedCandidates;
+   else if(isLater)candidates=await getLaterPartCandidates(entry);
    if(!candidates.length){
     const page=pageMap.get(entry.title.toLowerCase());
     try{
