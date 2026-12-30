@@ -307,7 +307,7 @@ const addCharacterImage=(entry,candidates,pageTitle)=>{
   if(!entry.card.querySelector('.image-search-link')){
    const searchLink=document.createElement('a');
    const searchUrl=new URL('https://www.google.com/search');
-   searchUrl.searchParams.set('q',entry.label+' Five Nights at Freddy\'s');
+   searchUrl.searchParams.set('q','"'+entry.label+'" "Five Nights at Freddy\'s" (official OR game OR Scott Cawthon) -fanart -anime -blender -gacha');
    searchUrl.searchParams.set('tbm','isch');
    searchLink.href=searchUrl.toString();
    searchLink.target='_blank';
