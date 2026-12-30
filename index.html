@@ -73,10 +73,85 @@
 @keyframes orbitGlow{from{transform:scale(.96);opacity:.55}to{transform:scale(1.04);opacity:1}}
 @keyframes goldGlow{from{filter:drop-shadow(0 0 2px #f4b94233)}to{filter:drop-shadow(0 0 12px #f4b94277)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Mobile-first usability polish */
+html{scroll-padding-top:82px}
+body{overflow-x:hidden}
+img,svg{max-width:100%}
+.skip-link{position:fixed;z-index:100;top:8px;right:8px;transform:translateY(-160%);padding:10px 14px;background:#f4b942;color:#111;border-radius:10px;font-weight:900}
+.skip-link:focus{transform:translateY(0)}
+.menu{min-width:48px;min-height:48px;display:none;align-items:center;justify-content:center;font-size:1.2rem}
+.search{min-height:48px}
+.filters button,.answers button,.links a{min-height:44px}
+section[id]{scroll-margin-top:86px}
+@media(max-width:800px){
+ .nav{min-height:64px}
+ .links{top:64px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;background:#0b101a;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;box-shadow:0 18px 34px #000b;max-height:calc(100dvh - 76px);overflow-y:auto}
+ .links.open{display:grid}
+ .links a{display:flex;align-items:center;padding:10px 12px;border:1px solid #263247;border-radius:10px;background:#111a28;font-size:.92rem}
+ .menu{display:inline-flex}
+}
+@media(max-width:520px){
+ .wrap{width:calc(100% - 28px)}
+ .brand{font-size:.92rem;gap:7px}
+ .brand-mark{width:36px;height:36px}
+ .hero{padding:34px 0 22px;gap:20px}
+ .hero h1{font-size:clamp(2rem,9.5vw,3rem);line-height:1.16}
+ .hero p{font-size:.94rem;line-height:1.9}
+ .actions{gap:9px}
+ .actions .btn{flex:1 1 145px;min-height:48px;padding:10px 12px}
+ .poster{min-height:205px;border-radius:18px}
+ .hero-freddy{height:185px}
+ .section{padding:40px 0}
+ .head{gap:12px;margin-bottom:18px}
+ .head h2{font-size:1.55rem}
+ .head p{font-size:.9rem}
+ .search-wrap{width:100%;max-width:none}
+ .filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 9px;margin-inline:-2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+ .filters button{flex:0 0 auto;min-height:44px;scroll-snap-align:start}
+ .grid{grid-template-columns:1fr;gap:11px}
+ .grid .card{display:grid;grid-template-columns:68px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;padding:12px}
+ .grid .card .symbol{grid-column:1;grid-row:1/4;width:68px;height:68px;font-size:2.1rem;border-radius:12px}
+ .grid .card .tag{grid-column:2;grid-row:1;justify-self:start}
+ .grid .card h3{grid-column:2;grid-row:2;margin:2px 0;font-size:.98rem;line-height:1.4}
+ .grid .card p{grid-column:2;grid-row:3;margin:0;font-size:.82rem;line-height:1.65}
+ .roster-group{padding:12px}
+ .roster-group h3{font-size:1rem}
+ .roster-names{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .roster-name{padding:8px;gap:7px;border-radius:12px}
+ .roster-name span{font-size:.8rem;min-height:2.7em;overflow-wrap:anywhere}
+ .roster-name img,.roster-name .img-fallback{height:112px}
+ .roster-name .image-search-link{width:100%;min-height:44px;padding:7px 5px;font-size:.75rem}
+ .bookgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .book{min-width:0;min-height:164px;padding:12px}
+ .book b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+ .book span{font-size:.77rem;line-height:1.6}
+ .book .smalllink{font-size:.75rem;line-height:1.5}
+ .story-intro{padding:15px}
+ .story-chapters{gap:11px}
+ .story-chapter summary{padding:15px;font-size:.94rem}
+ .story-body{padding:0 14px 17px;font-size:.9rem}
+ .quizbox{padding:16px}
+ .answers{gap:8px}
+ .answers button{min-height:48px;padding:11px}
+ footer{padding:24px 0}
+}
+@media(max-width:360px){
+ .roster-names{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .roster-name img,.roster-name .img-fallback{height:100px}
+ .bookgrid{grid-template-columns:1fr}
+ .book{min-height:0;gap:10px}
+ .grid .card{grid-template-columns:60px minmax(0,1fr);column-gap:9px}
+ .grid .card .symbol{width:60px;height:60px}
+}
+@media(hover:none){
+ .card:hover,.book:hover,.roster-name:hover,.btn:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="#home"><img class="brand-mark" src="assets/freddy-original.svg" alt="Freddy mascot" width="42" height="42"><span>FNAF <b>FAN</b> ARCHIVES</span></a><button class="menu" id="menu" aria-label="فتح القائمة">☰</button><nav class="links" id="links"><a href="#home" aria-current="page">الرئيسية</a><a href="#games">الألعاب</a><a href="#characters">الشخصيات</a><a href="#story">القصة الكاملة</a><a href="#books">الكتب</a><a href="#movies">الأفلام</a><a href="#quiz">اختبر معلوماتك</a></nav></div></header>
+<a class="skip-link" href="#home">تخطَّ إلى المحتوى</a><header class="top"><div class="wrap nav"><a class="brand" href="#home"><img class="brand-mark" src="assets/freddy-original.svg" alt="Freddy mascot" width="42" height="42"><span>FNAF <b>FAN</b> ARCHIVES</span></a><button class="menu" id="menu" type="button" aria-label="فتح القائمة" aria-controls="links" aria-expanded="false">☰</button><nav class="links" id="links" aria-label="القائمة الرئيسية"><a href="#home" aria-current="page">الرئيسية</a><a href="#games">الألعاب</a><a href="#characters">الشخصيات</a><a href="#story">القصة الكاملة</a><a href="#books">الكتب</a><a href="#movies">الأفلام</a><a href="#quiz">اختبر معلوماتك</a></nav></div></header>
 <main id="home">
 <section class="wrap hero"><div><div class="eyebrow">WELCOME TO THE FAZBEAR ARCHIVES</div><h1>ادخل عالم <span>FIVE NIGHTS</span><br>AT FREDDY'S</h1><p>أرشيف عربي لعالم فناف؛ اكتشف الألعاب والشخصيات والكتب والأفلام، وتتبع الحكاية والأسرار بنفسك. جهّز مصباحك… وابدأ الاستكشاف.</p><div class="actions"><a class="btn" href="#games">ابدأ الاستكشاف</a><a class="btn alt" href="#characters">اكتشف الشخصيات</a></div></div><div class="poster"><img class="hero-freddy" src="assets/freddy-original.svg" alt="رسم أصلي مستوحى من فريدي فازبير" loading="eager"><small>FAZBEAR ENTERTAINMENT</small></div></section>
 <section class="section wrap" id="games"><div class="head"><div><h2>سلسلة الألعاب</h2><p>محطات أساسية في السلسلة وألعابها الجانبية.</p></div></div><div class="grid">
