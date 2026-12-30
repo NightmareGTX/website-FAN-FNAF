@@ -478,21 +478,22 @@ const getJumpscareAudioUrl=async(fileName)=>{
 const addJumpscareButton=(card,label)=>{
  if(card.querySelector('.jumpscare-btn'))return;
  const button=document.createElement('button');
- button.type='button';button.className='jumpscare-btn';button.textContent='▶ تشغيل صوت Jumpscare الأصلي';
+ button.type='button';button.className='jumpscare-btn';button.disabled=true;button.textContent='جارٍ تجهيز الصوت الأصلي...';
  button.setAttribute('aria-label','تشغيل صوت القفزة الأصلي لشخصية '+label);
+ const fileName=jumpscareFileFor(card);
+ let audioUrl=null;
+ getJumpscareAudioUrl(fileName).then(url=>{
+  audioUrl=url;button.disabled=false;button.textContent='▶ تشغيل صوت Jumpscare الأصلي';
+ }).catch(()=>{button.disabled=false;button.textContent='تعذر تحميل الصوت — اضغط للمحاولة مجددًا'});
  button.addEventListener('click',async()=>{
-  button.disabled=true;button.textContent='جارٍ تحميل الصوت...';
-  try{
-   const fileName=jumpscareFileFor(card);
-   const url=await getJumpscareAudioUrl(fileName);
-   if(activeJumpscareAudio){activeJumpscareAudio.pause();activeJumpscareAudio.currentTime=0}
-   const audio=new Audio(url);audio.preload='auto';activeJumpscareAudio=audio;
-   audio.addEventListener('ended',()=>{if(activeJumpscareAudio===audio)activeJumpscareAudio=null},{once:true});
-   await audio.play();
-   button.textContent='↻ إعادة تشغيل صوت Jumpscare';
-  }catch(error){
-   button.textContent='تعذر تحميل الصوت — حاول مجددًا';
-  }finally{button.disabled=false}
+  if(!audioUrl){
+   button.disabled=true;button.textContent='جارٍ تحميل الصوت...';
+   try{audioUrl=await getJumpscareAudioUrl(fileName)}catch(error){button.disabled=false;button.textContent='تعذر تحميل الصوت — حاول مجددًا';return}
+  }
+  if(activeJumpscareAudio){activeJumpscareAudio.pause();activeJumpscareAudio.currentTime=0}
+  const audio=new Audio(audioUrl);audio.preload='auto';activeJumpscareAudio=audio;
+  audio.addEventListener('ended',()=>{if(activeJumpscareAudio===audio)activeJumpscareAudio=null},{once:true});
+  audio.play().then(()=>{button.textContent='↻ إعادة تشغيل صوت Jumpscare'}).catch(()=>{button.textContent='اضغط مجددًا لتشغيل الصوت'});
  });
  card.appendChild(button);
 };
