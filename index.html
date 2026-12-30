@@ -171,6 +171,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 .jumpscare-btn:active{border-style:inset}
 .jumpscare-btn:disabled{opacity:.55;cursor:wait}
 
+
+/* Freddy Bully: keep the original in-game character image, with a darker archive presentation. */
+.character[data-name="freddy bully"] img{
+ filter:grayscale(1) brightness(.58) contrast(1.22);
+}
+.character[data-name="freddy bully"] a{
+ background:radial-gradient(ellipse at center,#272727 0%,#090909 78%);
+}
 </style>
 </head>
 <body>
