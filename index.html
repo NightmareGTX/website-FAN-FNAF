@@ -148,6 +148,11 @@ section[id]{scroll-margin-top:86px}
  .card:hover,.book:hover,.roster-name:hover,.btn:hover{transform:none}
 }
 
+
+/* Scroll-direction header motion */
+.top{transform:translateY(0);opacity:1;filter:blur(0);transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .28s ease,filter .34s ease;will-change:transform}
+.top.is-scroll-hidden{transform:translateY(calc(-100% - 8px));opacity:0;filter:blur(5px);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.top{transition:none;filter:none}.top.is-scroll-hidden{transform:translateY(-100%)}}
 </style>
 </head>
 <body>
@@ -624,5 +629,31 @@ return}
  if(qi<quiz.length-1){qi++;showQ()}
  else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='أحسنت! يمكنك إعادة الاختبار.';next.textContent='إعادة الاختبار';next.dataset.restart='true'}
 });showQ();
+
+// Hide the header while scrolling down and reveal it with a smooth motion while scrolling up.
+(()=>{
+ const header=document.querySelector('.top');
+ const menu=document.getElementById('menu');
+ if(!header)return;
+ let lastY=window.scrollY||0;
+ let ticking=false;
+ const update=()=>{
+  const currentY=Math.max(0,window.scrollY||0);
+  const delta=currentY-lastY;
+  if(currentY<=72){
+   header.classList.remove('is-scroll-hidden');
+  }else if(menu&&menu.getAttribute('aria-expanded')==='true'){
+   header.classList.remove('is-scroll-hidden');
+  }else if(Math.abs(delta)>5){
+   header.classList.toggle('is-scroll-hidden',delta>0);
+  }
+  lastY=currentY;
+  ticking=false;
+ };
+ window.addEventListener('scroll',()=>{
+  if(!ticking){window.requestAnimationFrame(update);ticking=true;}
+ },{passive:true});
+ window.addEventListener('pageshow',()=>{lastY=window.scrollY||0;header.classList.remove('is-scroll-hidden')});
+})();
 </script>
 </body></html>
