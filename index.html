@@ -216,6 +216,13 @@ const wikiTitle=card=>{
  return wikiAliases[key]||card.querySelector('span')?.textContent?.trim()||card.dataset.name;
 };
 const wikiUrl=title=>'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+const apiBase='https://freddy-fazbears-pizza.fandom.com/api.php';
+const apiRequest=async params=>{
+ const url=apiBase+'?'+new URLSearchParams({...params,format:'json',origin:'*'}).toString();
+ const response=await fetch(url,{headers:{'Accept':'application/json'}});
+ if(!response.ok) throw new Error('FNAF Wiki API request failed');
+ return response.json();
+};
 const showImageFallback=(img,label)=>{
  const fallback=document.createElement('div');
  fallback.className='img-fallback';
@@ -224,40 +231,78 @@ const showImageFallback=(img,label)=>{
  fallback.setAttribute('aria-label','لا تتوفر صورة موثقة لـ '+label);
  img.replaceWith(fallback);
 };
+const addCharacterImage=(entry,imageUrl,pageTitle)=>{
+ const link=document.createElement('a');
+ link.href=wikiUrl(pageTitle||entry.title);
+ link.target='_blank';link.rel='noopener noreferrer';
+ link.setAttribute('aria-label','افتح صفحة '+entry.label+' ومصدر الصورة');
+ const img=document.createElement('img');
+ img.loading='lazy';img.decoding='async';img.alt=entry.label;
+ img.onerror=()=>showImageFallback(img,entry.label);
+ if(imageUrl) img.src=imageUrl; else showImageFallback(img,entry.label);
+ link.appendChild(img);
+ entry.card.appendChild(link);
+};
+const findCharacterImage=async entry=>{
+ // Search the exact character page if the supplied page title was renamed or redirected.
+ const search=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'5',srsearch:'intitle:"'+entry.title.replace(/"/g,'')+'"'});
+ const results=search.query?.search||[];
+ const normalized=entry.title.toLowerCase();
+ const best=results.find(x=>String(x.title).toLowerCase()===normalized)||results[0];
+ if(!best) return null;
+ let pageData=await apiRequest({action:'query',pageids:String(best.pageid),prop:'pageimages',piprop:'thumbnail',pithumbsize:'700'});
+ let page=Object.values(pageData.query?.pages||{})[0];
+ if(page?.thumbnail?.source) return {url:page.thumbnail.source,title:page.title};
+ // Some character pages have no page thumbnail. Look for a matching image file on that page.
+ const files=await apiRequest({action:'query',pageids:String(best.pageid),prop:'images',imlimit:'max'});
+ const imagePages=Object.values(files.query?.pages||{});
+ const imageNames=(imagePages[0]?.images||[]).map(x=>x.title);
+ const words=entry.title.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);
+ const candidate=imageNames.find(name=>{
+  const file=name.toLowerCase();
+  return words.some(word=>file.includes(word))&&/\.(png|jpe?g|webp)$/i.test(file);
+ })||imageNames.find(name=>/\.(png|jpe?g|webp)$/i.test(name));
+ if(!candidate) return null;
+ const info=await apiRequest({action:'query',titles:candidate,prop:'imageinfo',iiprop:'url'});
+ const imagePage=Object.values(info.query?.pages||{})[0];
+ const url=imagePage?.imageinfo?.[0]?.thumburl||imagePage?.imageinfo?.[0]?.url;
+ return url?{url,title:best.title}:null;
+};
 const loadCharacterImages=async()=>{
  const entries=characterCards.map(card=>({card,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
- for(let offset=0;offset<entries.length;offset+=40){
-  const batch=entries.slice(offset,offset+40);
-  const titles=batch.map(x=>x.title).join('|');
-  const endpoint='https://freddy-fazbears-pizza.fandom.com/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=700&redirects=1&titles='+encodeURIComponent(titles);
+ // First request all known character pages in batches. Then search only entries with no thumbnail.
+ for(let offset=0;offset<entries.length;offset+=25){
+  const batch=entries.slice(offset,offset+25);
   try{
-   const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
-   if(!response.ok) throw new Error('Image source unavailable');
-   const data=await response.json();
+   const data=await apiRequest({action:'query',prop:'pageimages',piprop:'thumbnail',pithumbsize:'700',redirects:'1',titles:batch.map(x=>x.title).join('|')});
    const pages=Object.values(data.query?.pages||{});
    const byTitle=new Map(pages.map(page=>[String(page.title||'').toLowerCase(),page]));
+   const redirectMap=new Map((data.query?.redirects||[]).map(x=>[String(x.from).toLowerCase(),String(x.to).toLowerCase()]));
    for(const entry of batch){
-    const page=byTitle.get(entry.title.toLowerCase())||pages.find(p=>String(p.title||'').toLowerCase()===entry.title.toLowerCase());
-    const imageUrl=page?.thumbnail?.source;
-    const link=document.createElement('a');
-    link.href=wikiUrl(page?.title||entry.title);
-    link.target='_blank';link.rel='noopener noreferrer';
-    link.setAttribute('aria-label','افتح صفحة '+entry.label+' ومصدر الصورة');
-    const img=document.createElement('img');
-    img.loading='lazy';img.decoding='async';img.alt=entry.label;
-    img.onerror=()=>showImageFallback(img,entry.label);
-    if(imageUrl) img.src=imageUrl; else showImageFallback(img,entry.label);
-    link.appendChild(img);
-    entry.card.appendChild(link);
+    let page=byTitle.get(entry.title.toLowerCase());
+    const redirected=redirectMap.get(entry.title.toLowerCase());
+    if(!page&&redirected) page=byTitle.get(redirected);
+    if(!page){
+     const normalized=(data.query?.normalized||[]).find(x=>String(x.from).toLowerCase()===entry.title.toLowerCase());
+     if(normalized) page=byTitle.get(String(normalized.to).toLowerCase());
+    }
+    if(page?.thumbnail?.source) addCharacterImage(entry,page.thumbnail.source,page.title);
+    else{
+     try{
+      const found=await findCharacterImage(entry);
+      if(found) addCharacterImage(entry,found.url,found.title);
+      else addCharacterImage(entry,null,entry.title);
+     }catch(error){addCharacterImage(entry,null,entry.title);}
+    }
    }
   }catch(error){
+   // If the batch endpoint is temporarily unavailable, try the exact page search per character.
    for(const entry of batch){
-    const link=document.createElement('a');
-    link.href=wikiUrl(entry.title);link.target='_blank';link.rel='noopener noreferrer';
-    link.setAttribute('aria-label','افتح صفحة '+entry.label+' في موسوعة فناف');
-    const fallback=document.createElement('div');
-    fallback.className='img-fallback';fallback.textContent='تعذر تحميل الصورة — افتح صفحة الشخصية';
-    link.appendChild(fallback);entry.card.appendChild(link);
+    try{
+     const found=await findCharacterImage(entry);
+     if(found) addCharacterImage(entry,found.url,found.title);
+     else addCharacterImage(entry,null,entry.title);
+    }catch(e){addCharacterImage(entry,null,entry.title);}
    }
   }
  }
