@@ -37,6 +37,8 @@
 .roster-name span{font-size:.9rem;line-height:1.4;min-height:2.5em;display:flex;align-items:center;justify-content:center}
 .roster-name img{display:block;width:100%;height:150px;object-fit:contain;border-radius:9px;background:radial-gradient(ellipse,#28374d,#0b111b 72%);padding:5px}
 .roster-name .img-fallback{width:100%;height:150px;display:grid;place-items:center;background:radial-gradient(ellipse,#28374d,#0b111b 72%);border-radius:9px;color:#8796aa;font-size:.8rem}
+.roster-name .image-search-link{display:inline-flex;justify-content:center;align-items:center;margin-top:9px;padding:8px 12px;border:1px solid #a52b35;border-radius:8px;background:#35151b;color:#ffd9dc;font-size:.82rem;font-weight:700;text-decoration:none;transition:background .2s,border-color .2s}
+.roster-name .image-search-link:hover{background:#59202a;border-color:#ff5c68}
 .roster-group{padding:20px}
 .bookgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .book{min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
@@ -301,6 +303,19 @@ const addCharacterImage=(entry,candidates,pageTitle)=>{
    return;
   }
   showImageFallback(img,entry.label);
+  if(!entry.card.querySelector('.image-search-link')){
+   const searchLink=document.createElement('a');
+   const searchUrl=new URL('https://www.google.com/search');
+   searchUrl.searchParams.set('q',entry.label+' Five Nights at Freddy\'s');
+   searchUrl.searchParams.set('tbm','isch');
+   searchLink.href=searchUrl.toString();
+   searchLink.target='_blank';
+   searchLink.rel='noopener noreferrer';
+   searchLink.className='image-search-link';
+   searchLink.textContent='عرض صور الشخصية';
+   searchLink.setAttribute('aria-label','ابحث عن صور '+entry.label+' على Google');
+   entry.card.appendChild(searchLink);
+  }
  };
  img.onerror=tryNextImage;
  link.appendChild(img);
