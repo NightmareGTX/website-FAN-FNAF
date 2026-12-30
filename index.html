@@ -149,10 +149,7 @@ section[id]{scroll-margin-top:86px}
 }
 
 
-/* Scroll-direction header motion */
-.top{transform:translateY(0);opacity:1;filter:blur(0);transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .28s ease,filter .34s ease;will-change:transform}
-.top.is-scroll-hidden{transform:translateY(calc(-100% - 8px));opacity:0;filter:blur(5px);pointer-events:none}
-@media(prefers-reduced-motion:reduce){.top{transition:none;filter:none}.top.is-scroll-hidden{transform:translateY(-100%)}}
+
 
 :root{--bg:#080a10;--panel:#111622;--panel2:#171f2d;--line:#263247;--text:#edf2fa;--muted:#a6b2c4;--red:#ed354b;--gold:#f4b942;--cyan:#50d5dc}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#49202b55,transparent 42%),radial-gradient(ellipse at 0 40%,#172c4655,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1160px,92%);margin:auto}
@@ -314,11 +311,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 </div></section>
 <section class="section wrap" id="news"><div class="head"><div><h2>الأخبار والمصادر</h2><p>روابط لمتابعة التحديثات بدل عرض أخبار غير موثقة.</p></div></div><div class="grid"><article class="card"><h3>أخبار الألعاب</h3><p>تابع الإعلانات والتحديثات من المصادر الرسمية.</p><a class="smalllink" href="https://www.steelwoolstudios.com/" target="_blank" rel="noopener">Steel Wool Studios ↗</a></article><article class="card"><h3>الكتب والإصدارات</h3><p>تابع الكتب الجديدة والروايات المصورة.</p><a class="smalllink" href="https://www.scholastic.com/parents/books-and-reading/book-lists-and-recommendations/five-nights-at-freddys-series.html" target="_blank" rel="noopener">Scholastic ↗</a></article><article class="card"><h3>الأخبار السينمائية</h3><p>تحقق من أخبار الأفلام من الاستوديو والمصادر الصحفية.</p><a class="smalllink" href="https://www.nbcuniversal.com/" target="_blank" rel="noopener">NBCUniversal ↗</a></article></div></section>
 
-<section class="wrap hero" id="quiz"><div class="eyebrow">FAZBEAR KNOWLEDGE TEST</div><h1>تحدّي <span>معلوماتك</span></h1><p>اختار القسم اللي تحب تختبر نفسك فيه. الأسئلة تتغير عشوائيًا، وبعد ما تخلص المجموعة تبدأ دورة جديدة بترتيب مختلف — تقدر تواصل اللعب بلا نهاية.</p></section>
+<section class="wrap hero" id="quiz"><div class="eyebrow">FAZBEAR KNOWLEDGE TEST</div><h1>تحدّي <span>معلوماتك</span></h1><p>اختار القسم اللي تحب تختبر نفسك فيه. الأسئلة تتغير عشوائيًا، وبعد ما تخلص أسئلة القسم تبدأ دورة جديدة بترتيب مختلف — تقدر تواصل اللعب بلا نهاية.</p></section>
 <section class="wrap panel">
 <label class="label" id="topicLabel">اختر قسم الأسئلة</label>
 <div class="topics" role="group" aria-labelledby="topicLabel">
-<button class="topic active" data-topic="all">كل الأقسام</button><button class="topic" data-topic="games">الألعاب</button><button class="topic" data-topic="characters">الشخصيات</button><button class="topic" data-topic="lore">القصة والعالم</button><button class="topic" data-topic="books">الكتب</button><button class="topic" data-topic="movies">الأفلام</button>
+<button class="topic active" data-topic="all">كل الأقسام</button>
+<button class="topic" data-topic="games">الألعاب</button>
+<button class="topic" data-topic="characters">الشخصيات</button>
+<button class="topic" data-topic="story">القصة والأحداث</button>
+<button class="topic" data-topic="restaurants">المطاعم</button>
+<button class="topic" data-topic="places">الأماكن والمواقع</button>
+<button class="topic" data-topic="books">الكتب</button>
+<button class="topic" data-topic="movies">الأفلام</button>
 </div>
 <div class="quiz" aria-live="polite">
 <div class="meta"><span class="tag" id="category">كل الأقسام</span><span id="counter">السؤال 1</span></div>
@@ -660,52 +664,45 @@ return}
  else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='أحسنت! يمكنك إعادة الاختبار.';next.textContent='إعادة الاختبار';next.dataset.restart='true'}
 });showQ();
 
-// Hide the header while scrolling down and reveal it with a smooth motion while scrolling up.
-(()=>{
- const header=document.querySelector('.top');
- const menu=document.getElementById('menu');
- if(!header)return;
- let lastY=window.scrollY||0;
- let ticking=false;
- const update=()=>{
-  const currentY=Math.max(0,window.scrollY||0);
-  const delta=currentY-lastY;
-  if(currentY<=72){
-   header.classList.remove('is-scroll-hidden');
-  }else if(menu&&menu.getAttribute('aria-expanded')==='true'){
-   header.classList.remove('is-scroll-hidden');
-  }else if(Math.abs(delta)>5){
-   header.classList.toggle('is-scroll-hidden',delta>0);
-  }
-  lastY=currentY;
-  ticking=false;
- };
- window.addEventListener('scroll',()=>{
-  if(!ticking){window.requestAnimationFrame(update);ticking=true;}
- },{passive:true});
- window.addEventListener('pageshow',()=>{lastY=window.scrollY||0;header.classList.remove('is-scroll-hidden')});
-})();
 const bank={
 games:[
 {q:'في أي مكان يعمل اللاعب غالبًا في اللعبة الأولى؟',a:['مكتب الحارس','مسرح الحفلات','المطبخ','مخزن الألعاب'],c:0},
 {q:'ما اسم منطقة فوكسي في اللعبة الأولى؟',a:['Pirate Cove','Prize Corner','Parts & Service','Show Stage'],c:0},
 {q:'أي لعبة قدمت شخصية Balloon Boy لأول مرة؟',a:['FNaF 2','FNaF 3','FNaF 4','Sister Location'],c:0},
-{q:'ما الاسم الكامل للعبة المعروفة اختصارًا بـ FFPS؟',a:['Freddy Fazbear’s Pizzeria Simulator','Fazbear Family Pizza Show','Freddy’s Final Pizza Story','Fazbear Fun Park Simulator'],c:0},
-{q:'أي لعبة تدور أحداثها داخل مركز ترفيهي ضخم؟',a:['Security Breach','FNaF 3','FNaF 4','FNaF 2'],c:0}
+{q:'ما الاسم الكامل للعبة FFPS؟',a:['Freddy Fazbear’s Pizzeria Simulator','Fazbear Family Pizza Show','Freddy’s Final Pizza Story','Fazbear Fun Park Simulator'],c:0},
+{q:'أي لعبة تدور أحداثها داخل مركز ترفيهي ضخم؟',a:['Security Breach','FNaF 3','FNaF 4','FNaF 2'],c:0},
+{q:'في أي لعبة يتحكم اللاعب غالبًا في طفل داخل منزله؟',a:['FNaF 4','FNaF 1','FNaF 3','Pizzeria Simulator'],c:0}
 ],
 characters:[
 {q:'من هو الدب الرئيسي في السلسلة؟',a:['Freddy Fazbear','Bonnie','Foxy','Balloon Boy'],c:0},
 {q:'أي شخصية ترتبط عادةً بالقرصنة؟',a:['Foxy','Chica','Toy Freddy','The Puppet'],c:0},
 {q:'ما اسم الدمية الغامضة في FNaF 2؟',a:['The Puppet','Mangle','JJ','Bidybab'],c:0},
-{q:'أي شخصية آلية تشتهر بآلة موسيقية على شكل صندوق؟',a:['The Puppet','Montgomery Gator','Roxanne Wolf','Ballora'],c:0},
-{q:'ما اسم الدب الذهبي الغامض؟',a:['Golden Freddy','Toy Freddy','Lefty','Helpy'],c:0}
+{q:'أي شخصية تشتهر بالعزف على آلة موسيقية؟',a:['The Puppet','Montgomery Gator','Roxanne Wolf','Balloon Boy'],c:0},
+{q:'ما اسم الدب الذهبي الغامض؟',a:['Golden Freddy','Toy Freddy','Lefty','Helpy'],c:0},
+{q:'ما اسم أخت Michael Afton؟',a:['Elizabeth Afton','Vanessa Afton','Cassidy Afton','Charlotte Afton'],c:0}
 ],
-lore:[
-{q:'ما اسم شركة المطاعم المرتبطة بعالم فناف؟',a:['Fazbear Entertainment','Afton Robotics فقط','Freddy Studios','Bonnie Industries'],c:0},
-{q:'ما طبيعة المكان الذي تدور فيه أحداث اللعبة الأولى؟',a:['مطعم بيتزا','مدرسة','مستشفى','محطة قطار'],c:0},
-{q:'من العائلة المحورية في كثير من أحداث القصة؟',a:['عائلة Afton','عائلة Smith','عائلة Emily فقط','عائلة Schmidt فقط'],c:0},
-{q:'ما الذي يستخدمه الحارس لمراقبة الغرف في اللعبة الأولى؟',a:['كاميرات المراقبة','مرآة سحرية','هاتف فضائي','روبوت مرافق'],c:0},
-{q:'ما الاسم الذي يطلقه المعجبون عادةً على موقع أحداث FNaF 1؟',a:['Freddy Fazbear’s Pizza','Mega Pizzaplex','Circus Baby’s Rentals','Fazbear’s Fright'],c:0}
+story:[
+{q:'ما اسم العائلة المحورية في كثير من أحداث القصة؟',a:['عائلة Afton','عائلة Smith','عائلة Schmidt فقط','عائلة Williams'],c:0},
+{q:'من هو William Afton في عالم السلسلة؟',a:['شخصية محورية مرتبطة بجرائم وأسرار القصة','حارس أمن في كل الألعاب','مؤلف الكتب','مالك السينما'],c:0},
+{q:'ما الاسم الذي يُطلق على الطفل المعروف بأنه ضحية العضة في FNaF 4؟',a:['Crying Child','Gregory','Jeremy Fitzgerald','Phone Guy'],c:0},
+{q:'ما اسم الدمية المرتبطة بقصة Charlotte Emily؟',a:['The Puppet','Foxy','Ballora','Mangle'],c:0},
+{q:'ما العنصر الغامض الذي يتكرر في نظريات وأحداث السلسلة؟',a:['Remnant','Vibranium','Kryptonite','Animus'],c:0},
+{q:'هل كل تفاصيل قصة فناف مؤكدة بشكل مباشر داخل الألعاب؟',a:['لا، بعض التفاصيل تُترك للتفسير والربط','نعم، كل شيء مشروح بالكامل','القصة لا تحتوي أي أسرار','كل الأحداث في كتاب واحد'],c:0}
+],
+restaurants:[
+{q:'ما اسم مطعم اللعبة الأولى؟',a:['Freddy Fazbear’s Pizza','Fazbear Family Diner','El Chip’s Taco Palace','Fredbear’s Mega Mall'],c:0},
+{q:'ما اسم المطعم الذي ارتبط ببدايات Fredbear وSpring Bonnie؟',a:['Fredbear’s Family Diner','Freddy Fazbear’s Pizza Place','Mega Pizzaplex','Fazbear’s Fright'],c:0},
+{q:'ما اسم المطعم الذي تدور فيه أحداث FNaF 2؟',a:['Freddy Fazbear’s Pizza (الفرع الجديد)','Fredbear’s Family Diner','Circus Baby’s Rentals','Fazbear’s Fright'],c:0},
+{q:'ما اسم المكان الذي يديره اللاعب في Pizzeria Simulator؟',a:['مطعم بيتزا خاص به ضمن اللعبة','مستشفى','مركز شرطة','مدرسة'],c:0},
+{q:'أي مطعم يرتبط بشخصيات Toy في FNaF 2؟',a:['فرع Freddy Fazbear’s Pizza الجديد','Fredbear’s Family Diner القديم','مطعم El Chip','مطعم Fazbear’s Fright'],c:0},
+{q:'ما اسم المطعم الذي يظهر في قصة Into the Pit؟',a:['Jeff’s Pizza','Freddy’s Mega Diner','Circus Baby’s Café','Fazbear’s Fright'],c:0}
+],
+places:[
+{q:'ما اسم المركز الترفيهي الضخم في Security Breach؟',a:['Freddy Fazbear’s Mega Pizzaplex','Fazbear’s Fright','Fredbear’s Family Diner','Circus Baby’s Rentals'],c:0},
+{q:'أين يعمل اللاعب في FNaF 3؟',a:['Fazbear’s Fright','Mega Pizzaplex','Fredbear’s Family Diner','El Chip’s'],c:0},
+{q:'ما اسم المنشأة المرتبطة بأحداث Sister Location؟',a:['Circus Baby’s Entertainment and Rental','Fazbear’s Fright','Freddy’s Mega Pizzaplex','Fredbear’s Diner'],c:0},
+{q:'ما المكان الذي يراقبه اللاعب بالكاميرات في FNaF 1؟',a:['مطعم Freddy Fazbear’s Pizza','مركز تجاري','مدرسة','مطار'],c:0},
+{q:'ما اسم منطقة اللعب التي تضم شخصيات Glamrock في Security Breach؟',a:['Mega Pizzaplex','Pirate Cove','Prize Corner','Parts & Service فقط'],c:0}
 ],
 books:[
 {q:'ما عنوان الرواية الأولى في ثلاثية الروايات الأصلية؟',a:['The Silver Eyes','The Twisted Ones','The Fourth Closet','Into the Pit'],c:0},
@@ -722,16 +719,41 @@ movies:[
 {q:'الفيلم الأول مستوحى أساسًا من أي نوع من الألعاب؟',a:['رعب وبقاء','سباق سيارات','رياضة','ألغاز تعليمية'],c:0}
 ]
 };
-const topicNames={all:'كل الأقسام',games:'الألعاب',characters:'الشخصيات',lore:'القصة والعالم',books:'الكتب',movies:'الأفلام'};
+const topicNames={all:'كل الأقسام',games:'الألعاب',characters:'الشخصيات',story:'القصة والأحداث',restaurants:'المطاعم',places:'الأماكن والمواقع',books:'الكتب',movies:'الأفلام'};
 let topic='all',deck=[],position=0,score=0,total=0,answered=false,started=false;
 const $=id=>document.getElementById(id);
 function shuffle(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 function makeDeck(){const items=topic==='all'?Object.entries(bank).flatMap(([group,qs])=>qs.map(q=>({...q,group}))):bank[topic].map(q=>({...q,group:topic}));return shuffle(items)}
-function render(){if(!started)return;if(position>=deck.length){deck=makeDeck();position=0}const q=deck[position];answered=false;$('category').textContent=topicNames[q.group];$('counter').textContent='السؤال '+(total+1);$('question').textContent=q.q;$('feedback').textContent='';$('answers').innerHTML='';shuffle(q.a.map((v,i)=>({v,correct:i===q.c}))).forEach(option=>{const b=document.createElement('button');b.type='button';b.textContent=option.v;b.addEventListener('click',()=>choose(b,option.correct));$('answers').appendChild(b)});$('next').disabled=true;$('score').textContent=score;$('total').textContent=total}
-function choose(button,correct){if(answered)return;answered=true;total++;if(correct){score++;$('feedback').textContent='إجابة صحيحة! ممتاز.';button.classList.add('correct')}else{$('feedback').textContent='إجابة غير صحيحة. حاول في السؤال القادم.';button.classList.add('wrong')}[...$('answers').children].forEach(b=>b.disabled=true);$('score').textContent=score;$('total').textContent=total;$('next').disabled=false}
+function render(){
+ if(!started)return;
+ if(position>=deck.length){deck=makeDeck();position=0}
+ const q=deck[position];answered=false;
+ $('category').textContent=topicNames[q.group];
+ $('counter').textContent='السؤال '+(total+1);
+ $('question').textContent=q.q;$('feedback').textContent='';$('answers').innerHTML='';
+ shuffle(q.a.map((v,i)=>({v,correct:i===q.c}))).forEach(option=>{
+  const b=document.createElement('button');b.type='button';b.textContent=option.v;
+  b.addEventListener('click',()=>choose(b,option.correct));$('answers').appendChild(b);
+ });
+ $('next').disabled=true;$('score').textContent=score;$('total').textContent=total;
+}
+function choose(button,correct){
+ if(answered)return;answered=true;total++;
+ if(correct){score++;$('feedback').textContent='إجابة صحيحة! ممتاز.';button.classList.add('correct')}
+ else{$('feedback').textContent='إجابة غير صحيحة. حاول في السؤال القادم.';button.classList.add('wrong')}
+ [...$('answers').children].forEach(b=>b.disabled=true);
+ $('score').textContent=score;$('total').textContent=total;$('next').disabled=false;
+}
 function begin(){deck=makeDeck();position=0;score=0;total=0;started=true;$('start').textContent='إعادة ضبط النتيجة';render()}
 $('start').addEventListener('click',begin);
 $('next').addEventListener('click',()=>{if(!answered)return;position++;render()});
-document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.topic').forEach(x=>x.classList.remove('active'));b.classList.add('active');topic=b.dataset.topic;started=false;position=0;score=0;total=0;$('category').textContent=topicNames[topic];$('counter').textContent='جاهز';$('question').textContent='تم اختيار القسم. اضغط «ابدأ الأسئلة». ';$('answers').innerHTML='';$('feedback').textContent='';$('score').textContent='0';$('total').textContent='0';$('next').disabled=true;$('start').textContent='ابدأ الأسئلة'}));
+document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.topic').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');topic=b.dataset.topic;started=false;position=0;score=0;total=0;
+ $('category').textContent=topicNames[topic];$('counter').textContent='جاهز';
+ $('question').textContent='تم اختيار القسم. اضغط «ابدأ الأسئلة».';
+ $('answers').innerHTML='';$('feedback').textContent='';$('score').textContent='0';$('total').textContent='0';
+ $('next').disabled=true;$('start').textContent='ابدأ الأسئلة';
+}));
 </script>
 </body></html>
