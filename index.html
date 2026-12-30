@@ -164,12 +164,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 
 
 
-
-.story-music-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 18px;padding:13px 15px;border:1px solid #693344;border-radius:14px;background:linear-gradient(120deg,#21131d,#111a27)}
-.story-music-control p{margin:0;color:#b9c4d3;font-size:.86rem}
-#story-music-toggle{min-height:44px;padding:9px 16px;border:1px solid #ed354b;border-radius:10px;background:#35151d;color:#fff;font-weight:800;cursor:pointer}
-#story-music-toggle:hover{box-shadow:0 0 18px #ed354b44}
-#story-music-toggle:focus-visible{outline:2px solid #50d5dc;outline-offset:3px}
 .story-chapter[open]{border-color:#874050;box-shadow:0 0 22px #ed354b12}
 
 
@@ -184,16 +178,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
  .brand{min-height:38px;font-family:Georgia,serif;letter-spacing:1px}
  .brand-mark{border-radius:2px;border:2px solid #777;box-shadow:none}
 }
-.voice-btn,.story-youtube{
- display:inline-flex;align-items:center;justify-content:center;gap:6px;
- min-height:40px;padding:8px 11px;border:2px outset #858585;border-radius:3px;
- background:linear-gradient(#3b2024,#171012);color:#ffe7e7;font-size:.78rem;
- font-weight:800;text-decoration:none;cursor:pointer
 }
-.voice-btn{width:100%;margin-top:8px}
-.voice-btn:active,.story-youtube:active{border-style:inset}
-.story-youtube{margin:0 18px 14px;background:linear-gradient(#252525,#111);border-color:#888}
-@media(max-width:520px){.voice-btn,.story-youtube{min-height:42px;font-size:.76rem}}
+
+
+/* Restored original classic FNAF mobile navigation */
+@media(max-width:800px){
+ .top{background:#090909!important;border-bottom:3px solid #777!important;backdrop-filter:none!important;box-shadow:0 4px 0 #242424!important}
+ .nav{min-height:58px!important;gap:8px!important;flex-wrap:wrap!important;padding:6px 0!important}
+ .menu{display:none!important}
+ .links,.links.open{position:static!important;display:flex!important;order:2;width:100%;max-width:100%;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;background:#090909;border:0;border-radius:0;box-shadow:none;scrollbar-width:thin}
+ .links a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;background:linear-gradient(#333,#171717);border:2px outset #888;border-radius:2px;color:#e7e7e7;font-family:Tahoma,Arial,sans-serif;font-size:.78rem;white-space:nowrap;text-shadow:1px 1px #000}
+ .links a:active{border-style:inset;background:#171717}
+ .brand{min-height:38px;font-family:Georgia,serif;letter-spacing:1px}
+ .brand-mark{border-radius:2px;border:2px solid #777;box-shadow:none}
+}
+.jumpscare-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:9px;padding:8px 10px;border:2px outset #858585;border-radius:3px;background:linear-gradient(#3b2024,#171012);color:#ffe7e7;font-size:.78rem;font-weight:800;cursor:pointer}
+.jumpscare-btn:active{border-style:inset}
+.jumpscare-btn:disabled{opacity:.55;cursor:wait}
 
 </style>
 </head>
@@ -232,7 +233,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 <div class="story-intro">
 <h3>قبل فتح الملفات</h3>
 <p>هذه إعادة سرد أصلية لأحداث الألعاب، وليست نصًا منقولًا منها. ستجد في كل فصل وقت الأحداث التقريبي، ومكانها، والشخصيات الرئيسية، ثم القصة بتسلسلها. بعض التواريخ مستنتجة من القرائن وليست مكتوبة صراحة في اللعبة؛ لذلك نضع علامة «تقريبي» عندما لا يوجد تاريخ محسوم.</p>
-<div class="story-music-control"><p id="story-music-status" aria-live="polite">موسيقى أجواء أصلية تتغير مع كل ملف قصصي.</p><button id="story-music-toggle" type="button" aria-pressed="false">إيقاف الموسيقى</button></div>
 <div class="story-index"><a href="#story-1">1 — FNAF 1</a><a href="#story-2">2 — FNAF 2</a><a href="#story-3">3 — FNAF 3</a><a href="#story-4">4 — FNAF 4</a><a href="#story-5">5 — Sister Location</a><a href="#story-6">6 — Pizzeria Simulator</a></div>
 </div>
 <div class="story-chapters">
@@ -370,74 +370,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 <script>
 
 
-/* Original synthesized ambience for each story chapter. No game soundtrack is embedded. */
-(()=>{
- const chapters=[...document.querySelectorAll('.story-chapter')];
- const button=document.getElementById('story-music-toggle');
- const status=document.getElementById('story-music-status');
- if(!button||!status||!chapters.length)return;
- const themes=[
-  {name:'FNAF 1 — أجواء المطعم القديم',notes:[110,164.81,146.83,98],wave:'sine',tempo:1900},
-  {name:'FNAF 2 — أجواء الفرع الجديد',notes:[130.81,196,174.61,116.54],wave:'triangle',tempo:1550},
-  {name:'FNAF 3 — أجواء Fazbear’s Fright',notes:[92.5,138.59,103.83,155.56],wave:'sawtooth',tempo:2200},
-  {name:'FNAF 4 — أجواء الكوابيس',notes:[123.47,185,110,164.81],wave:'sine',tempo:1750},
-  {name:'Sister Location — أجواء المنشأة',notes:[146.83,220,174.61,207.65],wave:'triangle',tempo:1450},
-  {name:'Pizzeria Simulator — أجواء الفصل الأخير',notes:[103.83,155.56,130.81,196],wave:'sine',tempo:2050}
- ];
- let context=null,master=null,timer=null,active=-1,muted=false;
- const getContext=()=>{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-  if(!context){context=new AC();master=context.createGain();master.gain.value=.22;master.connect(context.destination)}
-  if(context.state==='suspended')context.resume().catch(()=>{});return context;
- };
- const playNote=(frequency,wave,when,duration)=>{
-  if(!context||!master||muted)return;
-  const osc=context.createOscillator(),gain=context.createGain(),filter=context.createBiquadFilter();
-  osc.type=wave;osc.frequency.setValueAtTime(frequency,when);filter.type='lowpass';filter.frequency.value=520;
-  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(.035,when+.35);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+duration+.05);
- };
- const stop=()=>{
-  if(timer){clearInterval(timer);timer=null}
-  if(master&&context){const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(0,now,.08)}
-  active=-1;button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');status.textContent='الموسيقى متوقفة.';
- };
- const start=index=>{
-  if(muted||!chapters[index])return;
-  const c=getContext();if(!c){status.textContent='المتصفح لا يدعم تشغيل الصوت.';return}
-  if(timer)clearInterval(timer);active=index;master.gain.cancelScheduledValues(c.currentTime);master.gain.setTargetAtTime(.22,c.currentTime,.3);
-  const theme=themes[index];let step=0;
-  const pulse=()=>{
-   if(active!==index||muted)return;
-   const now=c.currentTime,base=theme.notes[step%theme.notes.length];
-   playNote(base,theme.wave,now,1.7);if(step%2===0)playNote(base*1.5,'sine',now+.08,1.15);step++;
-  };
-  pulse();timer=setInterval(pulse,theme.tempo);button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');
-  status.textContent='يعمل الآن: '+theme.name+' — موسيقى أصلية.';
- };
- chapters.forEach((chapter,index)=>{
-  const summary=chapter.querySelector('summary');
-  if(summary&&!chapter.querySelector('.story-youtube')){
-   const gameName=['FNAF 1','FNAF 2','FNAF 3','FNAF 4','Sister Location','Pizzeria Simulator'][index]||'Five Nights at Freddy\'s';
-   const audioLink=document.createElement('a');
-   audioLink.className='story-youtube';audioLink.target='_blank';audioLink.rel='noopener noreferrer';
-   audioLink.href='https://www.youtube.com/results?search_query='+encodeURIComponent(gameName+' original game soundtrack');
-   audioLink.textContent='▶ موسيقى الجزء الأصلية على YouTube';
-   chapter.insertBefore(audioLink,chapter.querySelector('.story-body'));
-  }
- });
- chapters.forEach((chapter,index)=>chapter.addEventListener('toggle',()=>{
-  if(chapter.open){chapters.forEach((other,i)=>{if(i!==index)other.open=false});if(!muted)start(index)}
-  else if(active===index)stop();
- }));
- button.addEventListener('click',()=>{
-  muted=!muted;
-  if(muted){stop();button.textContent='تشغيل الموسيقى';button.setAttribute('aria-pressed','true');status.textContent='تم إيقاف الموسيقى.'}
-  else{const openIndex=chapters.findIndex(ch=>ch.open);if(openIndex>=0)start(openIndex);else{button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');status.textContent='افتح أي ملف قصصي لتشغيل موسيقاه.'}}
- });
- status.textContent='افتح ملفًا قصصيًا لتشغيل موسيقى الأجواء، أو استخدم رابط YouTube للاستماع إلى موسيقى اللعبة.';
-})();
-
 const menu=document.getElementById('menu'),links=document.getElementById('links');
 const closeMenu=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')};
 menu.setAttribute('aria-expanded','false');
@@ -509,6 +441,62 @@ const apiRequest=async params=>{
  }
  throw lastError||new Error('FNAF Wiki API unavailable');
 };
+
+const jumpscareAudioCache=new Map();
+let activeJumpscareAudio=null;
+const jumpscareFileFor=(card)=>{
+ const kind=card.dataset.kind||'classic';
+ const name=(card.dataset.name||'').toLowerCase();
+ if(kind==='classic')return name.includes('golden freddy')?'Fnaf1jumpscaresound2.ogg':'Fnaf1jumpscaresound1.ogg';
+ if(kind==='toy')return 'Fnaf2jumpscaresound1.ogg';
+ if(kind==='phantom')return name.includes('puppet')?'Fnaf3jumpscaresound2.ogg':'Fnaf3jumpscaresound1.ogg';
+ if(kind==='nightmare'){
+  if(name.includes('plushtrap')||name.includes('nightmare bb')||name.includes('jack-o-lantern'))return 'Fnaf4jumpscaresound2.ogg';
+  if(name==='nightmare'||name.includes('nightmarrionne'))return 'Fnaf4jumpscaresound3.ogg';
+  return 'Fnaf4jumpscaresound1.ogg';
+ }
+ if(kind==='sl'){
+  if(name.includes('funtime freddy'))return 'Freddy Jumpscare.ogg';
+  if(name.includes('funtime foxy'))return 'Scream op5-2.ogg';
+  return 'Bonnie Jumpscare.ogg';
+ }
+ if(kind==='ps')return 'FFPSJumpscare.ogg';
+ return 'Fnaf1jumpscaresound1.ogg';
+};
+const getJumpscareAudioUrl=async(fileName)=>{
+ if(jumpscareAudioCache.has(fileName))return jumpscareAudioCache.get(fileName);
+ const pending=apiRequest({action:'query',titles:'File:'+fileName,prop:'imageinfo',iiprop:'url'})
+  .then(data=>{
+   const page=(data.query?.pages||[])[0];
+   const url=page?.imageinfo?.[0]?.url;
+   if(!url)throw new Error('Audio file not found');
+   return url;
+  });
+ jumpscareAudioCache.set(fileName,pending);
+ try{return await pending}catch(error){jumpscareAudioCache.delete(fileName);throw error}
+};
+const addJumpscareButton=(card,label)=>{
+ if(card.querySelector('.jumpscare-btn'))return;
+ const button=document.createElement('button');
+ button.type='button';button.className='jumpscare-btn';button.textContent='▶ تشغيل صوت Jumpscare الأصلي';
+ button.setAttribute('aria-label','تشغيل صوت القفزة الأصلي لشخصية '+label);
+ button.addEventListener('click',async()=>{
+  button.disabled=true;button.textContent='جارٍ تحميل الصوت...';
+  try{
+   const fileName=jumpscareFileFor(card);
+   const url=await getJumpscareAudioUrl(fileName);
+   if(activeJumpscareAudio){activeJumpscareAudio.pause();activeJumpscareAudio.currentTime=0}
+   const audio=new Audio(url);audio.preload='auto';activeJumpscareAudio=audio;
+   audio.addEventListener('ended',()=>{if(activeJumpscareAudio===audio)activeJumpscareAudio=null},{once:true});
+   await audio.play();
+   button.textContent='↻ إعادة تشغيل صوت Jumpscare';
+  }catch(error){
+   button.textContent='تعذر تحميل الصوت — حاول مجددًا';
+  }finally{button.disabled=false}
+ });
+ card.appendChild(button);
+};
+
 const showImageFallback=(img,label)=>{
  const fallback=document.createElement('div');
  fallback.className='img-fallback';
@@ -754,14 +742,7 @@ const loadCharacterImages=async()=>{
     try{candidates=await fileSearchCandidates(entry);}catch(error){}
    }
    addCharacterImage(entry,candidates,entry.title);
-   if(!entry.card.querySelector('.voice-btn')){
-    const voice=document.createElement('a');
-    voice.className='voice-btn';voice.target='_blank';voice.rel='noopener noreferrer';
-    voice.href='https://www.youtube.com/results?search_query='+encodeURIComponent('Five Nights at Freddy\'s '+entry.label+' original voice lines');
-    voice.textContent='▶ استمع للصوت الأصلي';
-    voice.setAttribute('aria-label','ابحث عن الصوت الأصلي لشخصية '+entry.label+' على YouTube');
-    entry.card.appendChild(voice);
-   }
+   addJumpscareButton(entry.card,entry.label);
   }));
  }
 };
