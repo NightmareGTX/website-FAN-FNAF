@@ -354,44 +354,91 @@ const fileSearchCandidates=async entry=>{
  }
  return candidates;
 };
+// Verified original-game image manifest from the FNaF reference archive.
+// Prefer the matching UCN roster icon where available; otherwise use the character's own game asset.
+const originalGameImages={
+ "springtrap":["FNaF 3/Springtrap/Springtrap_Fullbody_Extras.png","Ultimate Custom Night/Springtrap/Springtrap_Icon.png"],
+ "phantom freddy":["Ultimate Custom Night/Phantom Freddy/Phantom Freddy_Icon.png","FNaF 3/Phantom Freddy/Phantom Freddy_Halfbody_Extrass.png"],
+ "phantom chica":["FNaF 3/Phantom Chica/Phantom Chica_Fullbody_Extras.png"],
+ "phantom foxy":["FNaF 3/Phantom Foxy/Phantom Foxy_Fullbody_Extras.png"],
+ "phantom mangle":["Ultimate Custom Night/Phantom Mangle/Phantom Mangle_Icon.png","FNaF 3/Phantom Mangle/Phantom Mangle_FoxyHead Hallway.png"],
+ "phantom balloon boy":["Ultimate Custom Night/Phantom Balloon Boy/Phantom Balloon Boy_BB_Icon.png","FNaF 3/Phantom Balloon Boy/Phantom Balloon Boy_BB_Fullbody_Extras.png"],
+ "phantom puppet":["FNaF 3/Phantom Marionette/Phantom Marionette_Halfbody_Extras.png","Ultimate Custom Night/The Marionnette/The Marionnette_The Puppet_Icon.png"],
+ "nightmare freddy":["Ultimate Custom Night/Nightmare Freddy/Nightmare Freddy_Icon.png","FNaF 4/Nightmare Freddy/Nightmare Freddy_Fullbody_Extras.png"],
+ "freddles":["Ultimate Custom Night/Nightmare Freddy/Freddles/Freddles_Icon_Unused.png"],
+ "nightmare bonnie":["Ultimate Custom Night/Nightmare Bonnie/Nightmare Bonnie_Icon.png","FNaF 4/Nightmare Bonnie/Nightmare Bonnie_Fullbody_Extras.png"],
+ "nightmare chica":["Ultimate Custom Night/Nightmare Chica/Nightmare Chica_Icon_Unused.png","FNaF 4/Nightmare Chica/Nightmare Chica_Fullbody_Extras.png"],
+ "nightmare foxy":["FNaF 4/Nightmare Foxy/Nightmare Foxy_Fullbody_Extras.png"],
+ "nightmare fredbear":["Ultimate Custom Night/Nightmare Fredbear/Nightmare Fredbear_Icon.png","FNaF 4/Nightmare Fredbear/Nightmare Fredbear_Fullbody_Extras.png"],
+ "nightmare":["Ultimate Custom Night/Nightmare/Nightmare_Icon.png","FNaF 4/Nightmare/Nightmare_Fullbody_Extras.png"],
+ "plushtrap":["Ultimate Custom Night/Plushtrap/Plushtrap_Icon_Unused.png","FNaF 4/Plushtrap/Plushtrap_Fullbody_Extras.png"],
+ "nightmare balloon boy":["Ultimate Custom Night/Nightmare Balloon Boy/Nightmare Balloon Boy_BB_Icon.png","FNaF 4/Nightmare Balloon Boy/Nightmare Balloon Boy_BB_Minigame Preview.png"],
+ "jack-o-bonnie":["FNaF 4/Jack-O Bonnie/Jack-O Bonnie_Fullbody_Extras.png"],
+ "jack-o-chica":["Ultimate Custom Night/Jack O Chica/Jack O Chica_Icon.png","FNaF 4/Jack-O Chica/Jack-O Chica_Fullbody_Extras.png"],
+ "nightmare mangle":["Ultimate Custom Night/Nightmare Mangle/Nightmare Mangle_Icon.png","FNaF 4/Nightmare Mangle/Nightmare Mangle_Fullbody_Extras.png"],
+ "nightmarionne":["Ultimate Custom Night/Nightmarionne/Nightmarionne_Icon.png","FNaF 4/Nightmarionne/Nightmarionne_Fullbody_Extras.png"],
+ "fredbear":["Ultimate Custom Night/Fredbear/Fredbear_Icon_Unused.png","FNaF 4/Nightmare Fredbear/Nightmare Fredbear_Fullbody_Extras.png"],
+ "circus baby":["Ultimate Custom Night/Circus Baby/Circus Baby_Icon.png","FNaF Sister Location/Circus Baby/Circus Baby_Blueprint.png"],
+ "ballora":["Ultimate Custom Night/Ballora/Ballora_Icon.png","FNaF Sister Location/Ballora/Ballora_Blueprint.png"],
+ "funtime freddy":["FNaF Sister Location/Funtime Freddy/Funtime Freddy_Custom Night Icon.png","FNaF Sister Location/Funtime Freddy/Funtime Freddy_Blueprint.png"],
+ "bon-bon":["FNaF Sister Location/Funtime Freddy/Funtime Freddy_Custom Night Icon.png"],
+ "funtime foxy":["Ultimate Custom Night/Funtime Foxy/Funtime Foxy_Icon.png","FNaF Sister Location/Funtime Foxy/Funtime Foxy_Blueprint.png"],
+ "bidybab":["FNaF Sister Location/Bidybab/Bidybab_Custom Night Icon.png"],
+ "electrobab":["FNaF Sister Location/Electrobab/Electrobab_Custom Night Icon.png"],
+ "minireena":["Ultimate Custom Night/Minireenas/Minireenas_Icon_Unused.png","FNaF Sister Location/Minireena/Minireena_Custom Night Icon.png"],
+ "minireena 2":["FNaF Sister Location/Minireena/Minireena_Custom Night Icon.png"],
+ "ennard":["Ultimate Custom Night/Ennard/Ennard_Icon.png","FNaF Sister Location/Ennard/Ennard_Custom Night_CAM01_Position1.png"],
+ "yenndo":["FNaF Sister Location/Yenndo/Yenndo_Custom Night Icon.png"],
+ "lolbit":["Ultimate Custom Night/Lolbit/Lolbit_Icon_Unused.png","FNaF Sister Location/Lolbit/Lolbit.png"],
+ "bonnet":["Ultimate Custom Night/Bonnet/Bonnet_Icon_Unused.png","FNaF Sister Location/Bonnet/Bonnet_Custom Night Icon.png"],
+ "scrap baby":["Ultimate Custom Night/Scrap Baby/Scrap Baby_Icon.png","FFPS/Scrap Baby/ScrapBaby_Salvage_Stage1.png"],
+ "molten freddy":["Ultimate Custom Night/Molten Freddy/Molten Freddy_Icon.png","FFPS/Molten Freddy/MoltenFreddy_Blueprint.png"],
+ "scraptrap (william afton)":["Ultimate Custom Night/Scraptrap/Scraptrap_Icon.png","FFPS/Scraptrap/ScrapTrap_Afton_Salvage_Stage1.png"],
+ "lefty":["Ultimate Custom Night/Lefty/Lefty_Icon.png","FFPS/Rare Finds Auction Items/Lefty/Lefty_Blueprint.png"],
+ "rockstar freddy":["Ultimate Custom Night/Rockstar Freddy/Rockstar Freddy_Icon.png","FFPS/Smiles and Servo's, Inc Items/Rockstar Freddy/RockstarFreddy_Icon.png"],
+ "rockstar bonnie":["Ultimate Custom Night/Rockstar Bonnie/Rockstar Bonnie_Icon.png","FFPS/Smiles and Servo's, Inc Items/Rockstar Bonnie/RockstarBonnie_Icon.png"],
+ "rockstar chica":["Ultimate Custom Night/Rockstar Chica/Rockstar Chica_Icon.png","FFPS/Smiles and Servo's, Inc Items/Rockstar Chica/RockstarChica_Icon.png"],
+ "rockstar foxy":["Ultimate Custom Night/Rockstar Foxy/Rockstar Foxy_Icon.png","FFPS/Smiles and Servo's, Inc Items/Rockstar Foxy/RockstarFoxy_Icon.png"],
+ "happy frog":["Ultimate Custom Night/Happy Frog/Happy Frog_Icon.png","FFPS/Stan's Budget Tech Items/Happy Frog/HappyFrog_Icon.png"],
+ "mr. hippo":["Ultimate Custom Night/Mr. Hippo/Mr. Hippo_Icon.png","FFPS/Stan's Budget Tech Items/Mr Hippo/MrHippo_Icon.png"],
+ "pigpatch":["Ultimate Custom Night/Pig Patch/Pig Patch_Icon.png","FFPS/Stan's Budget Tech Items/Pigpatch/PigPatch_Icon.png"],
+ "nedd bear":["Ultimate Custom Night/Nedd Bear/Nedd Bear_Icon.png","FFPS/Stan's Budget Tech Items/Neddbear/Neddbear_Icon.png"],
+ "orville elephant":["Ultimate Custom Night/Oreville Elephant/Oreville Elephant_Icon.png","FFPS/Rare Finds Auction Items/Orville Elephant/OrvilleElephant_Icon.png"],
+ "music man":["Ultimate Custom Night/Music Man/Music Man_Icon.png","FFPS/Rare Finds Auction Items/Music Man/MusicMan_Icon.png"],
+ "el chip":["Ultimate Custom Night/El Chip/El Chip_Icon.png","FFPS/Rare Finds Auction Items/El Chip/ElChip_Icon.png"],
+ "funtime chica":["Ultimate Custom Night/Funtime Chica/Funtime Chica_Icon.png","FFPS/Rare Finds Auction Items/Funtime Chica/FuntimeChica_Icon.png"],
+ "security puppet":["FFPS/Rare Finds Auction Items/Security Puppet/Security Puppet_Icon.png"],
+ "candy cadet":["Ultimate Custom Night/Candy Cadet/Candy Cadet_Icon_Unused.png","FFPS/Stan's Budget Tech Items/Candy Cadet/CandyCadet_Icon.png"],
+ "helpy":["Ultimate Custom Night/Helpy/Helpy_Icon.png"],
+ "bucket bob":["Ultimate Custom Night/Trash and the Gang/Bucket Bob/Bucket Bob_Icon_Unused.png","FFPS/Dumpster Diver Weekly Items/Bucket Bob/BucketBob_Icon.png"],
+ "mr. can-do":["Ultimate Custom Night/Trash and the Gang/Mr. Can Do/Mr. Can Do_Icon_Unused.png","FFPS/Dumpster Diver Weekly Items/Mr. Can-Do/MrCanDo_Icon.png"],
+ "no. 1 crate":["Ultimate Custom Night/Trash and the Gang/No. 1 Crate/No. 1 Crate_Icon_Unused.png","FFPS/Dumpster Diver Weekly Items/No. 1 Crate/No1Crate_Icon.png"],
+ "pan stan":["FFPS/Dumpster Diver Weekly Items/Pan Stan/PanStan_Icon.png"],
+ "fruit punch clown":["FFPS/Smiles and Servo's, Inc Items/Fruit Punch Clown/FruitPunchClownIcon.png"],
+ "lemonade clown":["FFPS/Smiles and Servo's, Inc Items/Lemonade Clown/LemonadeClown_Icon.png"],
+ "the paper pals":["FFPS/Dumpster Diver Weekly Items/Paper Pals/PaperPals_Extras.png"],
+ "trash and the gang":["Ultimate Custom Night/Trash and the Gang/Trash and the Gang_Icon.png"],
+ "prize king":["FFPS/Rare Finds Auction Items/Prize King/PrizeKing_Icon.png"],
+ "adventure freddy":["FFPS/Misc Character Renders/Adventure Freddy_Icon.png"],
+ "adventure bonnie":["FFPS/Misc Character Renders/Adventure Bonnie_Icon.png"],
+ "adventure chica":["FFPS/Misc Character Renders/Adventure Chica_Icon.png"],
+ "adventure foxy":["FFPS/Misc Character Renders/Adventure Foxy_Icon.png"]
+};
+const originalAssetUrl=path=>'https://raw.githubusercontent.com/Shy3242947534634/FNaF-Ref-Collection/Main/'+path.split('/').map(encodeURIComponent).join('/');
 const getLaterPartCandidates=async entry=>{
  const key=(entry.card.dataset.name||'').toLowerCase();
- const queries=[...new Set([entry.title,...(wikiAliases[key]||[]),entry.label])];
- const candidates=[];
- for(const query of queries){
-  try{
-   const data=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'8',srsearch:'"'+query.replace(/"/g,'')+'"'});
-   const normalized=normalizeTitle(query);
-   const exact=(data.query?.search||[]).find(result=>{
-    const title=normalizeTitle(result.title);
-    return title===normalized||title.startsWith(normalized+' fnaf ')||title.startsWith(normalized+' five nights');
-   });
-   if(exact){
-    const pageData=await apiRequest({action:'query',pageids:String(exact.pageid),prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'1000'});
-    const page=(pageData.query?.pages||[])[0];
-    const url=await pageImageCandidate(page);
-    if(url)addUniqueCandidate(candidates,url,page?.title||exact.title);
-    if(candidates.length>=2)break;
-   }
-  }catch(error){}
- }
- try{
-  const files=await fileSearchCandidates(entry);
-  for(const candidate of files)addUniqueCandidate(candidates,candidate.url,candidate.title);
- }catch(error){}
- return candidates;
+ const paths=originalGameImages[key]||[];
+ return paths.map(path=>({url:originalAssetUrl(path),title:path})); 
 };
 const loadCharacterImages=async()=>{
  const entries=characterCards.map(card=>({card,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
  const later=entries.filter(entry=>['phantom','nightmare','sl','ps'].includes(entry.card.dataset.kind));
  const earlier=entries.filter(entry=>!['phantom','nightmare','sl','ps'].includes(entry.card.dataset.kind));
- for(let offset=0;offset<later.length;offset+=4){
-  const batch=later.slice(offset,offset+4);
+ for(let offset=0;offset<later.length;offset+=8){
+  const batch=later.slice(offset,offset+8);
   await Promise.all(batch.map(async entry=>{
-   try{
-    const candidates=await getLaterPartCandidates(entry);
-    addCharacterImage(entry,candidates,entry.title);
-   }catch(error){addCharacterImage(entry,[],entry.title);}
+   const candidates=await getLaterPartCandidates(entry);
+   addCharacterImage(entry,candidates,entry.title);
   }));
  }
  for(let offset=0;offset<earlier.length;offset+=20){
