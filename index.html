@@ -172,6 +172,29 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 #story-music-toggle:focus-visible{outline:2px solid #50d5dc;outline-offset:3px}
 .story-chapter[open]{border-color:#874050;box-shadow:0 0 22px #ed354b12}
 
+
+/* Classic FNAF mobile navigation */
+@media(max-width:800px){
+ .top{background:#090909;border-bottom:3px solid #777;backdrop-filter:none;box-shadow:0 4px 0 #242424}
+ .nav{min-height:58px;gap:8px;flex-wrap:wrap;padding:6px 0}
+ .menu{display:none!important}
+ .links,.links.open{position:static;display:flex!important;order:2;width:100%;max-width:100%;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;background:#090909;border:0;border-radius:0;box-shadow:none;scrollbar-width:thin}
+ .links a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;background:linear-gradient(#333,#171717);border:2px outset #888;border-radius:2px;color:#e7e7e7;font-family:Tahoma,Arial,sans-serif;font-size:.78rem;white-space:nowrap;text-shadow:1px 1px #000}
+ .links a:active{border-style:inset;background:#171717}
+ .brand{min-height:38px;font-family:Georgia,serif;letter-spacing:1px}
+ .brand-mark{border-radius:2px;border:2px solid #777;box-shadow:none}
+}
+.voice-btn,.story-youtube{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:40px;padding:8px 11px;border:2px outset #858585;border-radius:3px;
+ background:linear-gradient(#3b2024,#171012);color:#ffe7e7;font-size:.78rem;
+ font-weight:800;text-decoration:none;cursor:pointer
+}
+.voice-btn{width:100%;margin-top:8px}
+.voice-btn:active,.story-youtube:active{border-style:inset}
+.story-youtube{margin:0 18px 14px;background:linear-gradient(#252525,#111);border-color:#888}
+@media(max-width:520px){.voice-btn,.story-youtube{min-height:42px;font-size:.76rem}}
+
 </style>
 </head>
 <body>
@@ -392,6 +415,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
   pulse();timer=setInterval(pulse,theme.tempo);button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');
   status.textContent='يعمل الآن: '+theme.name+' — موسيقى أصلية.';
  };
+ chapters.forEach((chapter,index)=>{
+  const summary=chapter.querySelector('summary');
+  if(summary&&!chapter.querySelector('.story-youtube')){
+   const gameName=['FNAF 1','FNAF 2','FNAF 3','FNAF 4','Sister Location','Pizzeria Simulator'][index]||'Five Nights at Freddy\'s';
+   const audioLink=document.createElement('a');
+   audioLink.className='story-youtube';audioLink.target='_blank';audioLink.rel='noopener noreferrer';
+   audioLink.href='https://www.youtube.com/results?search_query='+encodeURIComponent(gameName+' original game soundtrack');
+   audioLink.textContent='▶ موسيقى الجزء الأصلية على YouTube';
+   chapter.insertBefore(audioLink,chapter.querySelector('.story-body'));
+  }
+ });
  chapters.forEach((chapter,index)=>chapter.addEventListener('toggle',()=>{
   if(chapter.open){chapters.forEach((other,i)=>{if(i!==index)other.open=false});if(!muted)start(index)}
   else if(active===index)stop();
@@ -401,7 +435,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
   if(muted){stop();button.textContent='تشغيل الموسيقى';button.setAttribute('aria-pressed','true');status.textContent='تم إيقاف الموسيقى.'}
   else{const openIndex=chapters.findIndex(ch=>ch.open);if(openIndex>=0)start(openIndex);else{button.textContent='إيقاف الموسيقى';button.setAttribute('aria-pressed','false');status.textContent='افتح أي ملف قصصي لتشغيل موسيقاه.'}}
  });
- status.textContent='افتح ملفًا قصصيًا لتشغيل موسيقاه الأصلية.';
+ status.textContent='افتح ملفًا قصصيًا لتشغيل موسيقى الأجواء، أو استخدم رابط YouTube للاستماع إلى موسيقى اللعبة.';
 })();
 
 const menu=document.getElementById('menu'),links=document.getElementById('links');
@@ -720,6 +754,14 @@ const loadCharacterImages=async()=>{
     try{candidates=await fileSearchCandidates(entry);}catch(error){}
    }
    addCharacterImage(entry,candidates,entry.title);
+   if(!entry.card.querySelector('.voice-btn')){
+    const voice=document.createElement('a');
+    voice.className='voice-btn';voice.target='_blank';voice.rel='noopener noreferrer';
+    voice.href='https://www.youtube.com/results?search_query='+encodeURIComponent('Five Nights at Freddy\'s '+entry.label+' original voice lines');
+    voice.textContent='▶ استمع للصوت الأصلي';
+    voice.setAttribute('aria-label','ابحث عن الصوت الأصلي لشخصية '+entry.label+' على YouTube');
+    entry.card.appendChild(voice);
+   }
   }));
  }
 };
