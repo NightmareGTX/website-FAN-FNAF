@@ -198,28 +198,49 @@ const menu=document.getElementById('menu'),links=document.getElementById('links'
 // Load each character's own lead image from that character's FNAF Wiki page.
 // This avoids guessed filenames and keeps the image tied to the matching character entry.
 const wikiAliases={
- "freddy fazbear":"Freddy Fazbear",
- "the puppet / marionette":"The Puppet",
- "balloon boy (bb)":"Balloon Boy",
- "rwqfsfasxc (shadow bonnie)":"RWQFSFASXC",
- "scraptrap (william afton)":"Scraptrap",
- "mr. cupcake":"Mr. Cupcake",
- "mr. hippo":"Mr. Hippo",
- "mr. can-do":"Mr. Can-Do",
- "no. 1 crate":"No. 1 Crate",
- "the paper pals":"Paper Pals",
- "trash and the gang":"Trash and the Gang"
+ "freddy fazbear":["Freddy Fazbear"],
+ "the puppet / marionette":["The Puppet","Marionette"],
+ "balloon boy (bb)":["Balloon Boy"],
+ "rwqfsfasxc (shadow bonnie)":["RWQFSFASXC","Shadow Bonnie"],
+ "scraptrap (william afton)":["Scraptrap","William Afton"],
+ "mr. cupcake":["Mr. Cupcake","Cupcake"],
+ "mr. hippo":["Mr. Hippo"],
+ "mr. can-do":["Mr. Can-Do","Mr Can Do"],
+ "no. 1 crate":["No. 1 Crate","Number 1 Crate"],
+ "the paper pals":["Paper Pals","Paper Pals (FNaF)"],
+ "trash and the gang":["Trash and the Gang"],
+ "endo-01":["Endo 01","Endoskeleton (FNaF 1)","Endo-01"],
+ "endo-02":["Endo 02","Endoskeleton (FNaF 2)","Endo-02"],
+ "minireena 2":["Minireena","Minireena 2"],
+ "handunit":["HandUnit","Hand Unit"],
+ "jack-o-bonnie":["Jack-O-Bonnie","Jack O Bonnie"],
+ "jack-o-chica":["Jack-O-Chica","Jack O Chica"],
+ "nightmarionne":["Nightmarionne","Nightmare Marionette"],
+ "phantom balloon boy":["Phantom BB","Phantom Balloon Boy"],
+ "phantom cupcake":["Phantom Cupcake","Cupcake (FNaF 3)"],
+ "freddy bully":["Freddy Bully","Freddy Mask Bully"],
+ "bonnie bully":["Bonnie Bully","Bonnie Mask Bully"],
+ "chica bully":["Chica Bully","Chica Mask Bully"],
+ "foxy bully":["Foxy Bully","Foxy Mask Bully"],
+ "crying child":["Crying Child","Bite Victim"],
+ "scrap baby":["Scrap Baby"],
+ "molten freddy":["Molten Freddy"],
+ "adventure freddy":["Adventure Freddy","Freddy (FNaF World)"],
+ "adventure bonnie":["Adventure Bonnie","Bonnie (FNaF World)"],
+ "adventure chica":["Adventure Chica","Chica (FNaF World)"],
+ "adventure foxy":["Adventure Foxy","Foxy (FNaF World)"]
 };
 const characterCards=[...document.querySelectorAll('.character')];
 const wikiTitle=card=>{
  const key=(card.dataset.name||card.innerText).trim().toLowerCase();
- return wikiAliases[key]||card.querySelector('span')?.textContent?.trim()||card.dataset.name;
+ const aliases=wikiAliases[key];
+ return Array.isArray(aliases)?aliases[0]:(aliases||card.querySelector('span')?.textContent?.trim()||card.dataset.name);
 };
 const wikiUrl=title=>'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
 const apiBase='https://freddy-fazbears-pizza.fandom.com/api.php';
 const apiRequest=async params=>{
- const url=apiBase+'?'+new URLSearchParams({...params,format:'json',origin:'*'}).toString();
- const response=await fetch(url,{headers:{'Accept':'application/json'}});
+ const url=apiBase+'?'+new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*'}).toString();
+ const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'force-cache'});
  if(!response.ok) throw new Error('FNAF Wiki API request failed');
  return response.json();
 };
@@ -243,39 +264,75 @@ const addCharacterImage=(entry,imageUrl,pageTitle)=>{
  link.appendChild(img);
  entry.card.appendChild(link);
 };
+const imageUrlFromPage=async page=>{
+ if(page?.thumbnail?.source) return page.thumbnail.source;
+ if(page?.original?.source) return page.original.source;
+ if(page?.pageimage){
+  const info=await apiRequest({action:'query',titles:'File:'+page.pageimage,prop:'imageinfo',iiprop:'url'});
+  const file=(info.query?.pages||[])[0];
+  return file?.imageinfo?.[0]?.thumburl||file?.imageinfo?.[0]?.url||null;
+ }
+ return null;
+};
+const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const findCharacterImage=async entry=>{
- // Search the exact character page if the supplied page title was renamed or redirected.
- const search=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'5',srsearch:'intitle:"'+entry.title.replace(/"/g,'')+'"'});
- const results=search.query?.search||[];
- const normalized=entry.title.toLowerCase();
- const best=results.find(x=>String(x.title).toLowerCase()===normalized)||results[0];
- if(!best) return null;
- let pageData=await apiRequest({action:'query',pageids:String(best.pageid),prop:'pageimages',piprop:'thumbnail',pithumbsize:'700'});
- let page=Object.values(pageData.query?.pages||{})[0];
- if(page?.thumbnail?.source) return {url:page.thumbnail.source,title:page.title};
- // Some character pages have no page thumbnail. Look for a matching image file on that page.
- const files=await apiRequest({action:'query',pageids:String(best.pageid),prop:'images',imlimit:'max'});
- const imagePages=Object.values(files.query?.pages||{});
- const imageNames=(imagePages[0]?.images||[]).map(x=>x.title);
- const words=entry.title.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);
- const candidate=imageNames.find(name=>{
-  const file=name.toLowerCase();
-  return words.some(word=>file.includes(word))&&/\.(png|jpe?g|webp)$/i.test(file);
- })||imageNames.find(name=>/\.(png|jpe?g|webp)$/i.test(name));
- if(!candidate) return null;
- const info=await apiRequest({action:'query',titles:candidate,prop:'imageinfo',iiprop:'url'});
- const imagePage=Object.values(info.query?.pages||{})[0];
- const url=imagePage?.imageinfo?.[0]?.thumburl||imagePage?.imageinfo?.[0]?.url;
- return url?{url,title:best.title}:null;
+ const key=(entry.card.dataset.name||'').toLowerCase();
+ const aliases=wikiAliases[key]||[];
+ const queries=[...new Set([...aliases,entry.label,entry.title,entry.title.replace(/[-_]/g,' ')])];
+ const foundPages=[];
+ for(const query of queries){
+  const search=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'8',srsearch:query});
+  for(const result of (search.query?.search||[])){
+   if(!foundPages.some(x=>x.pageid===result.pageid)) foundPages.push(result);
+  }
+  const exact=foundPages.find(x=>normalizeTitle(x.title)===normalizeTitle(query));
+  if(exact) break;
+ }
+ const wanted=normalizeTitle(entry.label);
+ const ranked=foundPages.map(page=>{
+  const title=normalizeTitle(page.title);
+  const words=wanted.split(' ');
+  const score=(title===wanted?100:title.includes(wanted)||wanted.includes(title)?70:words.filter(w=>w.length>2&&title.includes(w)).length*10);
+  return {...page,score};
+ }).sort((a,b)=>b.score-a.score);
+ for(const result of ranked){
+  if(result.score<10) continue;
+  const data=await apiRequest({action:'query',pageids:String(result.pageid),prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'900'});
+  const page=(data.query?.pages||[])[0];
+  const direct=await imageUrlFromPage(page);
+  if(direct) return {url:direct,title:page.title};
+ }
+ // A few wiki pages have no lead image. Pick a page-attached image only when its filename
+ // clearly matches the character; never substitute a random image from the page.
+ for(const result of ranked){
+  if(result.score<10) continue;
+  const data=await apiRequest({action:'query',pageids:String(result.pageid),prop:'images',imlimit:'max'});
+  const page=(data.query?.pages||[])[0];
+  const words=wanted.split(' ').filter(w=>w.length>2);
+  const files=(page?.images||[]).map(x=>x.title).filter(name=>/\.(png|jpe?g|webp)$/i.test(name));
+  const scored=files.map(name=>{
+   const file=normalizeTitle(name.replace(/^File:/i,''));
+   const score=words.reduce((n,w)=>n+(file.includes(w)?1:0),0);
+   const penalty=/(logo|icon|map|poster|sound|button|texture|sprite|thumbnail)/i.test(name)?3:0;
+   return {name,score:score-penalty};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  if(!scored.length) continue;
+  const info=await apiRequest({action:'query',titles:scored.slice(0,5).map(x=>x.name).join('|'),prop:'imageinfo',iiprop:'url'});
+  const imagePages=info.query?.pages||[];
+  const chosen=imagePages.find(x=>x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url);
+  const url=chosen?.imageinfo?.[0]?.thumburl||chosen?.imageinfo?.[0]?.url;
+  if(url) return {url,title:result.title};
+ }
+ return null;
 };
 const loadCharacterImages=async()=>{
  const entries=characterCards.map(card=>({card,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
- // First request all known character pages in batches. Then search only entries with no thumbnail.
+ // Request lead images in batches, then run a targeted title/file search only for missing entries.
  for(let offset=0;offset<entries.length;offset+=25){
   const batch=entries.slice(offset,offset+25);
   try{
-   const data=await apiRequest({action:'query',prop:'pageimages',piprop:'thumbnail',pithumbsize:'700',redirects:'1',titles:batch.map(x=>x.title).join('|')});
-   const pages=Object.values(data.query?.pages||{});
+   const data=await apiRequest({action:'query',prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'900',redirects:'1',titles:batch.map(x=>x.title).join('|')});
+   const pages=data.query?.pages||[];
    const byTitle=new Map(pages.map(page=>[String(page.title||'').toLowerCase(),page]));
    const redirectMap=new Map((data.query?.redirects||[]).map(x=>[String(x.from).toLowerCase(),String(x.to).toLowerCase()]));
    for(const entry of batch){
@@ -286,7 +343,9 @@ const loadCharacterImages=async()=>{
      const normalized=(data.query?.normalized||[]).find(x=>String(x.from).toLowerCase()===entry.title.toLowerCase());
      if(normalized) page=byTitle.get(String(normalized.to).toLowerCase());
     }
-    if(page?.thumbnail?.source) addCharacterImage(entry,page.thumbnail.source,page.title);
+    let url=null;
+    try{url=await imageUrlFromPage(page);}catch(e){}
+    if(url) addCharacterImage(entry,url,page.title);
     else{
      try{
       const found=await findCharacterImage(entry);
@@ -296,7 +355,6 @@ const loadCharacterImages=async()=>{
     }
    }
   }catch(error){
-   // If the batch endpoint is temporarily unavailable, try the exact page search per character.
    for(const entry of batch){
     try{
      const found=await findCharacterImage(entry);
