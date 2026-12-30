@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" role="img" aria-labelledby="t d">
+<title id="t">Freddy-inspired animatronic bear</title><desc id="d">Original fan-made brown animatronic bear mascot with top hat, blue eyes and bow tie.</desc>
+<defs>
+ <radialGradient id="fur" cx="38%" cy="28%" r="75%"><stop stop-color="#c98745"/><stop offset=".55" stop-color="#87502c"/><stop offset="1" stop-color="#3c211b"/></radialGradient>
+ <linearGradient id="hat" x2="0" y2="1"><stop stop-color="#28232b"/><stop offset="1" stop-color="#08090d"/></linearGradient>
+ <radialGradient id="eye"><stop stop-color="#fff"/><stop offset=".28" stop-color="#71e7ff"/><stop offset=".58" stop-color="#2477ff"/><stop offset="1" stop-color="#101b43"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="320" cy="678" rx="220" ry="24" fill="#ed354b" opacity=".2"/>
+<path d="M115 210Q45 110 92 53Q151 4 224 139M525 210Q595 110 548 53Q489 4 416 139" fill="url(#fur)" stroke="#2a1715" stroke-width="18"/>
+<path d="M127 135Q116 77 155 68Q191 68 198 146M513 135Q524 77 485 68Q449 68 442 146" fill="#d79a58" stroke="#55301e" stroke-width="12"/>
+<path d="M115 274Q90 175 167 137Q320 65 473 137Q550 175 525 274L560 498Q545 620 320 630Q95 620 80 498Z" fill="url(#fur)" stroke="#2b1715" stroke-width="19"/>
+<path d="M207 150Q320 96 433 150L450 235Q320 277 190 235Z" fill="#a96837" opacity=".7"/>
+<path d="M177 281Q218 232 268 274L258 340Q210 359 173 323Z" fill="#171419" stroke="#34201c" stroke-width="12"/>
+<path d="M372 274Q422 232 463 281L467 323Q430 359 382 340Z" fill="#171419" stroke="#34201c" stroke-width="12"/>
+<ellipse cx="221" cy="304" rx="22" ry="27" fill="url(#eye)" filter="url(#glow)"/><ellipse cx="419" cy="304" rx="22" ry="27" fill="url(#eye)" filter="url(#glow)"/>
+<path d="M170 260Q215 225 264 255M376 255Q425 225 470 260" fill="none" stroke="#382018" stroke-width="20" stroke-linecap="round"/>
+<ellipse cx="320" cy="405" rx="158" ry="111" fill="#c58b55" stroke="#4c2a20" stroke-width="15"/>
+<ellipse cx="320" cy="360" rx="55" ry="37" fill="#171316"/>
+<path d="M214 425Q320 478 426 425Q412 527 320 536Q228 527 214 425Z" fill="#201619" stroke="#3b201c" stroke-width="13"/>
+<path d="M248 448L283 455L283 493L254 484ZM293 458L320 461L320 500L293 499ZM330 461L357 458L357 499L330 500ZM365 455L394 448L386 484L357 493Z" fill="#f4e4c8" stroke="#4b3530" stroke-width="5"/>
+<path d="M234 80L234 38Q320 3 406 38L406 80Z" fill="url(#hat)" stroke="#08090d" stroke-width="10"/>
+<path d="M214 83Q320 66 426 83L416 112Q320 130 224 112Z" fill="#17131a" stroke="#050609" stroke-width="9"/>
+<path d="M270 584L320 555L370 584L354 630L286 630Z" fill="#15131b" stroke="#050609" stroke-width="9"/>
+<path d="M320 565L320 627" stroke="#ed354b" stroke-width="7"/>
+<path d="M110 185Q45 310 100 465M530 185Q595 310 540 465" fill="none" stroke="#f4b942" stroke-width="5" opacity=".3"/>
+<text x="320" y="700" text-anchor="middle" fill="#f4b942" font-family="Arial,sans-serif" font-size="19" letter-spacing="5">FAN-MADE • FAZBEAR</text>
+</svg>
