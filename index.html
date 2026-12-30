@@ -252,21 +252,23 @@ const showImageFallback=(img,label)=>{
  fallback.setAttribute('aria-label','لا تتوفر صورة موثقة لـ '+label);
  img.replaceWith(fallback);
 };
+// Never reuse one character's image for another character.
+const usedCharacterImages=new Set();
 const addCharacterImage=(entry,imageUrl,pageTitle)=>{
  const link=document.createElement('a');
- link.href=wikiUrl(pageTitle||entry.title);
- link.target='_blank';link.rel='noopener noreferrer';
+ link.href=wikiUrl(pageTitle||entry.title);link.target='_blank';link.rel='noopener noreferrer';
  link.setAttribute('aria-label','افتح صفحة '+entry.label+' ومصدر الصورة');
  const img=document.createElement('img');
  img.loading='lazy';img.decoding='async';img.alt=entry.label;
  img.onerror=()=>showImageFallback(img,entry.label);
- if(imageUrl) img.src=imageUrl; else showImageFallback(img,entry.label);
- link.appendChild(img);
- entry.card.appendChild(link);
+ const key=imageUrl?imageUrl.split('?')[0]:null;
+ if(imageUrl&&key&&!usedCharacterImages.has(key)){usedCharacterImages.add(key);img.src=imageUrl;}
+ else showImageFallback(img,entry.label);
+ link.appendChild(img);entry.card.appendChild(link);
 };
 const imageUrlFromPage=async page=>{
- if(page?.thumbnail?.source) return page.thumbnail.source;
- if(page?.original?.source) return page.original.source;
+ if(page?.thumbnail?.source)return page.thumbnail.source;
+ if(page?.original?.source)return page.original.source;
  if(page?.pageimage){
   const info=await apiRequest({action:'query',titles:'File:'+page.pageimage,prop:'imageinfo',iiprop:'url'});
   const file=(info.query?.pages||[])[0];
@@ -275,53 +277,37 @@ const imageUrlFromPage=async page=>{
  return null;
 };
 const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const findCharacterImage=async entry=>{
+const exactCharacterPage=async entry=>{
  const key=(entry.card.dataset.name||'').toLowerCase();
  const aliases=wikiAliases[key]||[];
- const queries=[...new Set([...aliases,entry.label,entry.title,entry.title.replace(/[-_]/g,' ')])];
- const foundPages=[];
+ const queries=[...new Set([entry.title,...aliases,entry.label])];
  for(const query of queries){
-  const search=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'8',srsearch:query});
-  for(const result of (search.query?.search||[])){
-   if(!foundPages.some(x=>x.pageid===result.pageid)) foundPages.push(result);
+  const data=await apiRequest({action:'query',list:'search',srnamespace:'0',srlimit:'10',srsearch:'"'+query.replace(/"/g,'')+'"'});
+  const normalized=normalizeTitle(query);
+  const exact=(data.query?.search||[]).find(result=>{
+   const title=normalizeTitle(result.title);
+   return title===normalized||title.startsWith(normalized+' fnaf ')||title.startsWith(normalized+' five nights');
+  });
+  if(!exact)continue;
+  const pageData=await apiRequest({action:'query',pageids:String(exact.pageid),prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'1000'});
+  const page=(pageData.query?.pages||[])[0];
+  const url=await imageUrlFromPage(page);
+  if(url&&!usedCharacterImages.has(url.split('?')[0]))return {url,title:page?.title||exact.title};
+  const filesData=await apiRequest({action:'query',pageids:String(exact.pageid),prop:'images',imlimit:'max'});
+  const files=(filesData.query?.pages||[])[0]?.images||[];
+  const words=normalized.split(' ').filter(word=>word.length>1);
+  const candidates=files.map(file=>file.title).filter(name=>{
+   if(!/\.(png|jpe?g|webp)$/i.test(name))return false;
+   const fileWords=normalizeTitle(name.replace(/^File:/i,'')).split(' ');
+   return words.length>0&&words.every(word=>fileWords.includes(word))&&!/(fanart|fan art|anime|meme|logo|icon|poster|map|texture)/i.test(name);
+  });
+  if(candidates.length){
+   const info=await apiRequest({action:'query',titles:candidates.slice(0,8).join('|'),prop:'imageinfo',iiprop:'url'});
+   for(const file of(info.query?.pages||[])){
+    const image=file.imageinfo?.[0]?.thumburl||file.imageinfo?.[0]?.url;
+    if(image&&!usedCharacterImages.has(image.split('?')[0]))return {url:image,title:exact.title};
+   }
   }
-  const exact=foundPages.find(x=>normalizeTitle(x.title)===normalizeTitle(query));
-  if(exact) break;
- }
- const wanted=normalizeTitle(entry.label);
- const ranked=foundPages.map(page=>{
-  const title=normalizeTitle(page.title);
-  const words=wanted.split(' ');
-  const score=(title===wanted?100:title.includes(wanted)||wanted.includes(title)?70:words.filter(w=>w.length>2&&title.includes(w)).length*10);
-  return {...page,score};
- }).sort((a,b)=>b.score-a.score);
- for(const result of ranked){
-  if(result.score<10) continue;
-  const data=await apiRequest({action:'query',pageids:String(result.pageid),prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'900'});
-  const page=(data.query?.pages||[])[0];
-  const direct=await imageUrlFromPage(page);
-  if(direct) return {url:direct,title:page.title};
- }
- // A few wiki pages have no lead image. Pick a page-attached image only when its filename
- // clearly matches the character; never substitute a random image from the page.
- for(const result of ranked){
-  if(result.score<10) continue;
-  const data=await apiRequest({action:'query',pageids:String(result.pageid),prop:'images',imlimit:'max'});
-  const page=(data.query?.pages||[])[0];
-  const words=wanted.split(' ').filter(w=>w.length>2);
-  const files=(page?.images||[]).map(x=>x.title).filter(name=>/\.(png|jpe?g|webp)$/i.test(name));
-  const scored=files.map(name=>{
-   const file=normalizeTitle(name.replace(/^File:/i,''));
-   const score=words.reduce((n,w)=>n+(file.includes(w)?1:0),0);
-   const penalty=/(logo|icon|map|poster|sound|button|texture|sprite|thumbnail)/i.test(name)?3:0;
-   return {name,score:score-penalty};
-  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  if(!scored.length) continue;
-  const info=await apiRequest({action:'query',titles:scored.slice(0,5).map(x=>x.name).join('|'),prop:'imageinfo',iiprop:'url'});
-  const imagePages=info.query?.pages||[];
-  const chosen=imagePages.find(x=>x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url);
-  const url=chosen?.imageinfo?.[0]?.thumburl||chosen?.imageinfo?.[0]?.url;
-  if(url) return {url,title:result.title};
  }
  return null;
 };
@@ -345,10 +331,10 @@ const loadCharacterImages=async()=>{
     }
     let url=null;
     try{url=await imageUrlFromPage(page);}catch(e){}
-    if(url) addCharacterImage(entry,url,page.title);
+    if(url&&!usedCharacterImages.has(url.split('?')[0])) addCharacterImage(entry,url,page.title);
     else{
      try{
-      const found=await findCharacterImage(entry);
+      const found=await exactCharacterPage(entry);
       if(found) addCharacterImage(entry,found.url,found.title);
       else addCharacterImage(entry,null,entry.title);
      }catch(error){addCharacterImage(entry,null,entry.title);}
@@ -357,7 +343,7 @@ const loadCharacterImages=async()=>{
   }catch(error){
    for(const entry of batch){
     try{
-     const found=await findCharacterImage(entry);
+     const found=await exactCharacterPage(entry);
      if(found) addCharacterImage(entry,found.url,found.title);
      else addCharacterImage(entry,null,entry.title);
     }catch(e){addCharacterImage(entry,null,entry.title);}
