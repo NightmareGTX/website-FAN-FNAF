@@ -195,28 +195,74 @@
 <script>
 const menu=document.getElementById('menu'),links=document.getElementById('links');menu.addEventListener('click',()=>links.classList.toggle('open'));links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
 
-const characterImageMap={
-"freddy fazbear":"https://image.pngaaa.com/375/2757375-middle.png",
-"bonnie":"https://image.pngaaa.com/562/4718562-middle.png",
-"chica":"https://image.pngaaa.com/902/2266902-middle.png",
-"foxy":"https://www.vhv.rs/dpng/d/562-5625538_thumb-image-five-nights-at-freddys-foxy-full.png",
-"circus baby":"https://static.wikia.nocookie.net/fnaf-sister-location/images/a/ac/Circus_Baby.png/revision/latest?cb=20171125160151"
+// Load each character's own lead image from that character's FNAF Wiki page.
+// This avoids guessed filenames and keeps the image tied to the matching character entry.
+const wikiAliases={
+ "freddy fazbear":"Freddy Fazbear",
+ "the puppet / marionette":"The Puppet",
+ "balloon boy (bb)":"Balloon Boy",
+ "rwqfsfasxc (shadow bonnie)":"RWQFSFASXC",
+ "scraptrap (william afton)":"Scraptrap",
+ "mr. cupcake":"Mr. Cupcake",
+ "mr. hippo":"Mr. Hippo",
+ "mr. can-do":"Mr. Can-Do",
+ "no. 1 crate":"No. 1 Crate",
+ "the paper pals":"Paper Pals",
+ "trash and the gang":"Trash and the Gang"
 };
-document.querySelectorAll('.character').forEach(card=>{
- const name=card.dataset.name||card.innerText.trim();
- const label=card.querySelector('span')?.textContent||name;
- const img=document.createElement('img');
- img.loading='lazy';img.alt=label;img.decoding='async';
- const source=characterImageMap[name.toLowerCase()];
- if(source){img.src=source;}
- else{
-   const file=name.toLowerCase().replace(/\s*\([^)]*\)/g,'').trim().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-   img.src='https://freddy-fazbears-pizza.fandom.com/wiki/Special:FilePath/'+encodeURIComponent(file)+'.png';
+const characterCards=[...document.querySelectorAll('.character')];
+const wikiTitle=card=>{
+ const key=(card.dataset.name||card.innerText).trim().toLowerCase();
+ return wikiAliases[key]||card.querySelector('span')?.textContent?.trim()||card.dataset.name;
+};
+const wikiUrl=title=>'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+const showImageFallback=(img,label)=>{
+ const fallback=document.createElement('div');
+ fallback.className='img-fallback';
+ fallback.textContent='الصورة الأصلية غير متاحة من المصدر';
+ fallback.setAttribute('role','img');
+ fallback.setAttribute('aria-label','لا تتوفر صورة موثقة لـ '+label);
+ img.replaceWith(fallback);
+};
+const loadCharacterImages=async()=>{
+ const entries=characterCards.map(card=>({card,title:wikiTitle(card),label:card.querySelector('span')?.textContent?.trim()||wikiTitle(card)}));
+ for(let offset=0;offset<entries.length;offset+=40){
+  const batch=entries.slice(offset,offset+40);
+  const titles=batch.map(x=>x.title).join('|');
+  const endpoint='https://freddy-fazbears-pizza.fandom.com/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=700&redirects=1&titles='+encodeURIComponent(titles);
+  try{
+   const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
+   if(!response.ok) throw new Error('Image source unavailable');
+   const data=await response.json();
+   const pages=Object.values(data.query?.pages||{});
+   const byTitle=new Map(pages.map(page=>[String(page.title||'').toLowerCase(),page]));
+   for(const entry of batch){
+    const page=byTitle.get(entry.title.toLowerCase())||pages.find(p=>String(p.title||'').toLowerCase()===entry.title.toLowerCase());
+    const imageUrl=page?.thumbnail?.source;
+    const link=document.createElement('a');
+    link.href=wikiUrl(page?.title||entry.title);
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.setAttribute('aria-label','افتح صفحة '+entry.label+' ومصدر الصورة');
+    const img=document.createElement('img');
+    img.loading='lazy';img.decoding='async';img.alt=entry.label;
+    img.onerror=()=>showImageFallback(img,entry.label);
+    if(imageUrl) img.src=imageUrl; else showImageFallback(img,entry.label);
+    link.appendChild(img);
+    entry.card.appendChild(link);
+   }
+  }catch(error){
+   for(const entry of batch){
+    const link=document.createElement('a');
+    link.href=wikiUrl(entry.title);link.target='_blank';link.rel='noopener noreferrer';
+    link.setAttribute('aria-label','افتح صفحة '+entry.label+' في موسوعة فناف');
+    const fallback=document.createElement('div');
+    fallback.className='img-fallback';fallback.textContent='تعذر تحميل الصورة — افتح صفحة الشخصية';
+    link.appendChild(fallback);entry.card.appendChild(link);
+   }
+  }
  }
- img.onerror=()=>{const fallback=document.createElement('div');fallback.className='img-fallback';fallback.textContent='الصورة غير متاحة حاليًا';img.replaceWith(fallback);};
- const link=document.createElement('a');link.href=source||('https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(name.replace(/\s+/g,'_')));link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','افتح مصدر صورة '+label);
- link.appendChild(img);card.appendChild(link);
-});
+};
+loadCharacterImages();
 
 const search=document.getElementById('charSearch'),cards=[...document.querySelectorAll('.character')];let kind='all';function filterChars(){const q=search.value.trim().toLowerCase();cards.forEach(c=>c.classList.toggle('hidden',!(kind==='all'||c.dataset.kind===kind)||!c.dataset.name.includes(q)&&!c.innerText.toLowerCase().includes(q)));document.querySelectorAll('.roster-group').forEach(g=>g.classList.toggle('hidden',!g.querySelector('.roster-name:not(.hidden)')))}search.addEventListener('input',filterChars);document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;filterChars()}));
 const quiz=[{q:'من هو الدب الذي يحمل اسم المطعم؟',a:['Freddy','Foxy','Bonnie','Balloon Boy'],c:0},{q:'أين كان Foxy يظهر في اللعبة الأولى؟',a:['Pirate Cove','Kitchen','Office','Prize Corner'],c:0},{q:'ما اسم مركز التسوق في Security Breach؟',a:['Mega Pizzaplex','Fazbear Mall','Freddy Park','Circus Center'],c:0},{q:'أي مجموعة كتب تعتمد على قصص قصيرة؟',a:['Fazbear Frights','The Freddy Files','Character Encyclopedia','The Silver Eyes'],c:0}];let qi=0,points=0,answered=false;const question=document.getElementById('question'),answers=document.getElementById('answers'),feedback=document.getElementById('feedback'),next=document.getElementById('next');function showQ(){answered=false;feedback.textContent='';document.getElementById('qnum').textContent='السؤال '+(qi+1)+' من '+quiz.length;question.textContent=quiz[qi].q;answers.innerHTML='';quiz[qi].a.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.addEventListener('click',()=>{if(answered)return;answered=true;if(i===quiz[qi].c){points++;feedback.textContent='إجابة صحيحة! ممتاز.'}else feedback.textContent='ليست الإجابة الصحيحة. الإجابة: '+quiz[qi].a[quiz[qi].c];document.getElementById('score').textContent='النقاط: '+points+'/'+quiz.length;[...answers.children].forEach((x,j)=>x.disabled=true)});answers.appendChild(b)});next.textContent=qi===quiz.length-1?'عرض النتيجة':'السؤال التالي'}next.addEventListener('click',()=>{if(!answered){feedback.textContent='اختر إجابة أولًا.';return}if(qi<quiz.length-1){qi++;showQ()}else{question.textContent='انتهى الاختبار! نتيجتك '+points+' من '+quiz.length;answers.innerHTML='';feedback.textContent='يمكنك إعادة الاختبار من تحديث الصفحة.';next.classList.add('hidden')}});showQ();
