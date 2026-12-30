@@ -240,28 +240,50 @@ const wikiUrl=title=>'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIC
 const apiBase='https://freddy-fazbears-pizza.fandom.com/api.php';
 const apiRequest=async params=>{
  const url=apiBase+'?'+new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*'}).toString();
- const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'force-cache'});
- if(!response.ok) throw new Error('FNAF Wiki API request failed');
- return response.json();
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+   const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'force-cache',signal:controller.signal});
+   if(!response.ok)throw new Error('FNAF Wiki API request failed: '+response.status);
+   const data=await response.json();
+   if(data.error)throw new Error(data.error.info||'FNAF Wiki API error');
+   return data;
+  }catch(error){
+   lastError=error;
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,450*(attempt+1)));
+  }finally{clearTimeout(timeout);}
+ }
+ throw lastError||new Error('FNAF Wiki API unavailable');
 };
 const showImageFallback=(img,label)=>{
  const fallback=document.createElement('div');
  fallback.className='img-fallback';
- fallback.textContent='الصورة الأصلية غير متاحة من المصدر';
+ fallback.textContent='لا تتوفر صورة لها';
  fallback.setAttribute('role','img');
  fallback.setAttribute('aria-label','لا تتوفر صورة موثقة لـ '+label);
  img.replaceWith(fallback);
 };
 // Never reuse one character's image for another character.
 const usedCharacterImages=new Set();
+const imageIdentity=imageUrl=>{
+ try{
+  const parsed=new URL(imageUrl);
+  let path=decodeURIComponent(parsed.pathname);
+  const revision=path.toLowerCase().indexOf('/revision/');
+  if(revision>=0)path=path.slice(0,revision);
+  return (parsed.hostname+path).toLowerCase();
+ }catch(error){return String(imageUrl||'').split('?')[0].toLowerCase();}
+};
 const addCharacterImage=(entry,imageUrl,pageTitle)=>{
  const link=document.createElement('a');
  link.href=wikiUrl(pageTitle||entry.title);link.target='_blank';link.rel='noopener noreferrer';
  link.setAttribute('aria-label','افتح صفحة '+entry.label+' ومصدر الصورة');
  const img=document.createElement('img');
- img.loading='lazy';img.decoding='async';img.alt=entry.label;
+ img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.alt=entry.label;
  img.onerror=()=>showImageFallback(img,entry.label);
- const key=imageUrl?imageUrl.split('?')[0]:null;
+ const key=imageUrl?imageIdentity(imageUrl):null;
  if(imageUrl&&key&&!usedCharacterImages.has(key)){usedCharacterImages.add(key);img.src=imageUrl;}
  else showImageFallback(img,entry.label);
  link.appendChild(img);entry.card.appendChild(link);
@@ -292,7 +314,7 @@ const exactCharacterPage=async entry=>{
   const pageData=await apiRequest({action:'query',pageids:String(exact.pageid),prop:'pageimages',piprop:'thumbnail|original|name',pithumbsize:'1000'});
   const page=(pageData.query?.pages||[])[0];
   const url=await imageUrlFromPage(page);
-  if(url&&!usedCharacterImages.has(url.split('?')[0]))return {url,title:page?.title||exact.title};
+  if(url&&!usedCharacterImages.has(imageIdentity(url)))return {url,title:page?.title||exact.title};
   const filesData=await apiRequest({action:'query',pageids:String(exact.pageid),prop:'images',imlimit:'max'});
   const files=(filesData.query?.pages||[])[0]?.images||[];
   const words=normalized.split(' ').filter(word=>word.length>1);
@@ -305,7 +327,7 @@ const exactCharacterPage=async entry=>{
    const info=await apiRequest({action:'query',titles:candidates.slice(0,8).join('|'),prop:'imageinfo',iiprop:'url'});
    for(const file of(info.query?.pages||[])){
     const image=file.imageinfo?.[0]?.thumburl||file.imageinfo?.[0]?.url;
-    if(image&&!usedCharacterImages.has(image.split('?')[0]))return {url:image,title:exact.title};
+    if(image&&!usedCharacterImages.has(imageIdentity(image)))return {url:image,title:exact.title};
    }
   }
  }
@@ -331,7 +353,7 @@ const loadCharacterImages=async()=>{
     }
     let url=null;
     try{url=await imageUrlFromPage(page);}catch(e){}
-    if(url&&!usedCharacterImages.has(url.split('?')[0])) addCharacterImage(entry,url,page.title);
+    if(url&&!usedCharacterImages.has(imageIdentity(url))) addCharacterImage(entry,url,page.title);
     else{
      try{
       const found=await exactCharacterPage(entry);
