@@ -243,6 +243,7 @@ const wikiAliases={
  "mr. can-do":["Mr. Can-Do","Mr Can Do"],
  "no. 1 crate":["No. 1 Crate","Number 1 Crate"],
  "the paper pals":["Paper Pals","Paper Pals (FNaF)"],
+ "boozoo":["Boozoo"],
  "trash and the gang":["Trash and the Gang"],
  "endo-01":["Endo 01","Endoskeleton (FNaF 1)","Endo-01"],
  "endo-02":["Endo 02","Endoskeleton (FNaF 2)","Endo-02"],
@@ -272,7 +273,7 @@ const wikiTitle=card=>{
  const aliases=wikiAliases[key];
  return Array.isArray(aliases)?aliases[0]:(aliases||card.querySelector('span')?.textContent?.trim()||card.dataset.name);
 };
-const wikiUrl=title=>'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+const wikiUrl=title=>String(title).toLowerCase()==='boozoo'?'https://thewaltenfiles.wiki.gg/wiki/Boozoo':'https://freddy-fazbears-pizza.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
 const apiBase='https://freddy-fazbears-pizza.fandom.com/api.php';
 const apiRequest=async params=>{
  const url=apiBase+'?'+new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*'}).toString();
@@ -489,6 +490,7 @@ const originalGameImages={
 const originalAssetUrl=path=>'https://raw.githubusercontent.com/Shy3242947534634/FNaF-Ref-Collection/Main/'+path.split('/').map(encodeURIComponent).join('/');
 const getLaterPartCandidates=async entry=>{
  const key=(entry.card.dataset.name||'').toLowerCase();
+ if(key==='boozoo')return [{url:'https://pbs.twimg.com/media/E44_d4LXwAUZ3dj.jpg',title:'Boozoo — The Walten Files'}];
  const paths=originalGameImages[key]||[];
  return paths.map(path=>({url:originalAssetUrl(path),title:path})); 
 };
