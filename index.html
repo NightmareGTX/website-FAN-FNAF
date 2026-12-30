@@ -419,24 +419,29 @@ const apiRequest=async params=>{
 
 const jumpscareAudioCache=new Map();
 let activeJumpscareAudio=null;
-const jumpscareFileFor=(card)=>{
- const kind=card.dataset.kind||'classic';
+const characterAudioFor=(card)=>{
  const name=(card.dataset.name||'').toLowerCase();
- if(kind==='classic')return name.includes('golden freddy')?'Fnaf1jumpscaresound2.ogg':'Fnaf1jumpscaresound1.ogg';
- if(kind==='toy')return 'Fnaf2jumpscaresound1.ogg';
- if(kind==='phantom')return name.includes('puppet')?'Fnaf3jumpscaresound2.ogg':'Fnaf3jumpscaresound1.ogg';
+ // Human characters with recorded dialogue use their own voice clips, never a generic jumpscare.
+ if(name==='michael afton')return {type:'voice',file:'Michael.ogg',label:'صوت مايكل الأصلي'};
+ if(name==='elizabeth afton')return {type:'voice',file:'DaughterLine 1.oga',label:'صوت إليزابيث الأصلي'};
+ // These FNaF 4 human characters have no jumpscare sound in the roster.
+ if(['freddy bully','bonnie bully','chica bully','foxy bully','crying child'].includes(name))return null;
+ const kind=card.dataset.kind||'classic';
+ if(kind==='classic')return {type:'jumpscare',file:name.includes('golden freddy')?'Fnaf1jumpscaresound2.ogg':'Fnaf1jumpscaresound1.ogg',label:'صوت Jumpscare الأصلي'};
+ if(kind==='toy')return {type:'jumpscare',file:'Fnaf2jumpscaresound1.ogg',label:'صوت Jumpscare الأصلي'};
+ if(kind==='phantom')return {type:'jumpscare',file:name.includes('puppet')?'Fnaf3jumpscaresound2.ogg':'Fnaf3jumpscaresound1.ogg',label:'صوت Jumpscare الأصلي'};
  if(kind==='nightmare'){
-  if(name.includes('plushtrap')||name.includes('nightmare bb')||name.includes('jack-o-lantern'))return 'Fnaf4jumpscaresound2.ogg';
-  if(name==='nightmare'||name.includes('nightmarrionne'))return 'Fnaf4jumpscaresound3.ogg';
-  return 'Fnaf4jumpscaresound1.ogg';
+  if(name.includes('plushtrap')||name.includes('nightmare bb')||name.includes('jack-o-lantern'))return {type:'jumpscare',file:'Fnaf4jumpscaresound2.ogg',label:'صوت Jumpscare الأصلي'};
+  if(name==='nightmare'||name.includes('nightmarionne'))return {type:'jumpscare',file:'Fnaf4jumpscaresound3.ogg',label:'صوت Jumpscare الأصلي'};
+  return {type:'jumpscare',file:'Fnaf4jumpscaresound1.ogg',label:'صوت Jumpscare الأصلي'};
  }
  if(kind==='sl'){
-  if(name.includes('funtime freddy'))return 'Freddy Jumpscare.ogg';
-  if(name.includes('funtime foxy'))return 'Scream op5-2.ogg';
-  return 'Bonnie Jumpscare.ogg';
+  if(name.includes('funtime freddy'))return {type:'jumpscare',file:'Freddy Jumpscare.ogg',label:'صوت Jumpscare الأصلي'};
+  if(name.includes('funtime foxy'))return {type:'jumpscare',file:'Scream op5-2.ogg',label:'صوت Jumpscare الأصلي'};
+  return {type:'jumpscare',file:'Bonnie Jumpscare.ogg',label:'صوت Jumpscare الأصلي'};
  }
- if(kind==='ps')return 'FFPSJumpscare.ogg';
- return 'Fnaf1jumpscaresound1.ogg';
+ if(kind==='ps')return {type:'jumpscare',file:'FFPSJumpscare.ogg',label:'صوت Jumpscare الأصلي'};
+ return null;
 };
 const getJumpscareAudioUrl=async(fileName)=>{
  if(jumpscareAudioCache.has(fileName))return jumpscareAudioCache.get(fileName);
@@ -452,23 +457,24 @@ const getJumpscareAudioUrl=async(fileName)=>{
 };
 const addJumpscareButton=(card,label)=>{
  if(card.querySelector('.jumpscare-btn'))return;
+ const sound=characterAudioFor(card);
+ if(!sound)return;
  const button=document.createElement('button');
  button.type='button';button.className='jumpscare-btn';button.disabled=true;button.textContent='جارٍ تجهيز الصوت الأصلي...';
- button.setAttribute('aria-label','تشغيل صوت القفزة الأصلي لشخصية '+label);
- const fileName=jumpscareFileFor(card);
+ button.setAttribute('aria-label','تشغيل '+sound.label+' لشخصية '+label);
  let audioUrl=null;
- getJumpscareAudioUrl(fileName).then(url=>{
-  audioUrl=url;button.disabled=false;button.textContent='▶ تشغيل صوت Jumpscare الأصلي';
+ getJumpscareAudioUrl(sound.file).then(url=>{
+  audioUrl=url;button.disabled=false;button.textContent='▶ تشغيل '+sound.label;
  }).catch(()=>{button.disabled=false;button.textContent='تعذر تحميل الصوت — اضغط للمحاولة مجددًا'});
  button.addEventListener('click',async()=>{
   if(!audioUrl){
    button.disabled=true;button.textContent='جارٍ تحميل الصوت...';
-   try{audioUrl=await getJumpscareAudioUrl(fileName)}catch(error){button.disabled=false;button.textContent='تعذر تحميل الصوت — حاول مجددًا';return}
+   try{audioUrl=await getJumpscareAudioUrl(sound.file)}catch(error){button.disabled=false;button.textContent='تعذر تحميل الصوت — حاول مجددًا';return}
   }
   if(activeJumpscareAudio){activeJumpscareAudio.pause();activeJumpscareAudio.currentTime=0}
   const audio=new Audio(audioUrl);audio.preload='auto';activeJumpscareAudio=audio;
   audio.addEventListener('ended',()=>{if(activeJumpscareAudio===audio)activeJumpscareAudio=null},{once:true});
-  audio.play().then(()=>{button.textContent='↻ إعادة تشغيل صوت Jumpscare'}).catch(()=>{button.textContent='اضغط مجددًا لتشغيل الصوت'});
+  audio.play().then(()=>{button.textContent='↻ إعادة تشغيل '+sound.label}).catch(()=>{button.textContent='اضغط مجددًا لتشغيل الصوت'});
  });
  card.appendChild(button);
 };
