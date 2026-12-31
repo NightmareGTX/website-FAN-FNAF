@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nightmaregtx.github.io/website-FAN-FNAF/sitemap.xml
