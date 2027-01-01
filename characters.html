@@ -197,6 +197,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
  background:radial-gradient(ellipse at center,#272727 0%,#090909 78%);
 }
 
+
+/* Phone Guy spotlight: a distinct archive card with a restrained red pulse. */
+.phone-guy-card{position:relative;border-color:#a33a49!important;box-shadow:0 0 0 1px #ed354b22,0 0 22px #ed354b18!important;animation:phoneGuyPulse 3.8s ease-in-out infinite}
+.phone-guy-card span{color:#ffe1e4;text-shadow:0 0 12px #ed354b66}
+@keyframes phoneGuyPulse{0%,100%{box-shadow:0 0 0 1px #ed354b22,0 0 14px #ed354b12}50%{box-shadow:0 0 0 1px #ed354b66,0 0 25px #ed354b3d}}
 </style>
 </head>
 <body>
@@ -207,7 +212,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 <section class="section wrap" id="characters">
 <div class="head"><div><h2>موسوعة جميع الشخصيات</h2><p>صور وأسماء الشخصيات مرتبة حسب الأجزاء الستة. اضغط على الصورة لفتح مصدرها.</p></div><label class="search-wrap" aria-label="ابحث عن شخصية"><svg class="search-icon" viewBox="0 0 24 24" role="img" aria-label="بحث"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="search" id="charSearch" type="search" placeholder="ابحث باسم الشخصية..." autocomplete="off"></label></div>
 <div class="filters" id="filters"><button class="active" data-kind="all">الكل</button><button data-kind="classic">FNAF 1</button><button data-kind="toy">FNAF 2</button><button data-kind="phantom">FNAF 3</button><button data-kind="nightmare">FNAF 4</button><button data-kind="sl">Sister Location</button><button data-kind="ps">Pizzeria Simulator</button></div>
-<div id="charGrid" class="roster"><div class="roster-group"><h3>الجزء الأول — FNAF 1</h3><div class="roster-names"><article class="roster-name character" data-kind="classic" data-name="freddy fazbear"><span>Freddy Fazbear</span></article><article class="roster-name character" data-kind="classic" data-name="bonnie"><span>Bonnie</span></article><article class="roster-name character" data-kind="classic" data-name="chica"><span>Chica</span></article><article class="roster-name character" data-kind="classic" data-name="foxy"><span>Foxy</span></article><article class="roster-name character" data-kind="classic" data-name="golden freddy"><span>Golden Freddy</span></article><article class="roster-name character" data-kind="classic" data-name="endo-01"><span>Endo-01</span></article><article class="roster-name character" data-kind="classic" data-name="mr. cupcake"><span>Mr. Cupcake</span></article></div></div>
+<div id="charGrid" class="roster"><div class="roster-group"><h3>الجزء الأول — FNAF 1</h3><div class="roster-names"><article class="roster-name character" data-kind="classic" data-name="freddy fazbear"><span>Freddy Fazbear</span></article><article class="roster-name character" data-kind="classic" data-name="bonnie"><span>Bonnie</span></article><article class="roster-name character" data-kind="classic" data-name="chica"><span>Chica</span></article><article class="roster-name character" data-kind="classic" data-name="foxy"><span>Foxy</span></article><article class="roster-name character" data-kind="classic" data-name="golden freddy"><span>Golden Freddy</span></article><article class="roster-name character" data-kind="classic" data-name="endo-01"><span>Endo-01</span></article><article class="roster-name character" data-kind="classic" data-name="mr. cupcake"><span>Mr. Cupcake</span></article><article class="roster-name character phone-guy-card" data-kind="classic" data-name="phone guy"><span>Phone Guy — رجل الهاتف</span></article></div></div>
 <div class="roster-group"><h3>الجزء الثاني — FNAF 2</h3><div class="roster-names"><article class="roster-name character" data-kind="toy" data-name="toy freddy"><span>Toy Freddy</span></article><article class="roster-name character" data-kind="toy" data-name="toy bonnie"><span>Toy Bonnie</span></article><article class="roster-name character" data-kind="toy" data-name="toy chica"><span>Toy Chica</span></article><article class="roster-name character" data-kind="toy" data-name="mangle"><span>Mangle</span></article><article class="roster-name character" data-kind="toy" data-name="balloon boy (bb)"><span>Balloon Boy (BB)</span></article><article class="roster-name character" data-kind="toy" data-name="jj"><span>JJ</span></article><article class="roster-name character" data-kind="toy" data-name="the puppet / marionette"><span>The Puppet / Marionette</span></article><article class="roster-name character" data-kind="toy" data-name="withered freddy"><span>Withered Freddy</span></article><article class="roster-name character" data-kind="toy" data-name="withered bonnie"><span>Withered Bonnie</span></article><article class="roster-name character" data-kind="toy" data-name="withered chica"><span>Withered Chica</span></article><article class="roster-name character" data-kind="toy" data-name="withered foxy"><span>Withered Foxy</span></article><article class="roster-name character" data-kind="toy" data-name="withered golden freddy"><span>Withered Golden Freddy</span></article><article class="roster-name character" data-kind="toy" data-name="endo-02"><span>Endo-02</span></article><article class="roster-name character" data-kind="toy" data-name="shadow freddy"><span>Shadow Freddy</span></article><article class="roster-name character" data-kind="toy" data-name="rwqfsfasxc (shadow bonnie)"><span>RWQFSFASXC (Shadow Bonnie)</span></article></div></div>
 <div class="roster-group"><h3>الجزء الثالث — FNAF 3</h3><div class="roster-names"><article class="roster-name character" data-kind="phantom" data-name="springtrap"><span>Springtrap</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom freddy"><span>Phantom Freddy</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom chica"><span>Phantom Chica</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom foxy"><span>Phantom Foxy</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom mangle"><span>Phantom Mangle</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom balloon boy"><span>Phantom Balloon Boy</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom puppet"><span>Phantom Puppet</span></article><article class="roster-name character" data-kind="phantom" data-name="phantom cupcake"><span>Shadow Cupcake</span></article></div></div>
 <div class="roster-group"><h3>الجزء الرابع — FNAF 4</h3><div class="roster-names"><article class="roster-name character" data-kind="nightmare" data-name="nightmare freddy"><span>Nightmare Freddy</span></article><article class="roster-name character" data-kind="nightmare" data-name="freddles"><span>Freddles</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare bonnie"><span>Nightmare Bonnie</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare chica"><span>Nightmare Chica</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare foxy"><span>Nightmare Foxy</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare fredbear"><span>Nightmare Fredbear</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare"><span>Nightmare</span></article><article class="roster-name character" data-kind="nightmare" data-name="plushtrap"><span>Plushtrap</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare balloon boy"><span>Nightmare Balloon Boy</span></article><article class="roster-name character" data-kind="nightmare" data-name="jack-o-bonnie"><span>Jack-O-Bonnie</span></article><article class="roster-name character" data-kind="nightmare" data-name="jack-o-chica"><span>Jack-O-Chica</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmare mangle"><span>Nightmare Mangle</span></article><article class="roster-name character" data-kind="nightmare" data-name="nightmarionne"><span>Nightmarionne</span></article><article class="roster-name character" data-kind="nightmare" data-name="freddy bully"><span>Freddy Bully</span></article><article class="roster-name character" data-kind="nightmare" data-name="bonnie bully"><span>Bonnie Bully</span></article><article class="roster-name character" data-kind="nightmare" data-name="chica bully"><span>Chica Bully</span></article><article class="roster-name character" data-kind="nightmare" data-name="foxy bully"><span>Foxy Bully</span></article><article class="roster-name character" data-kind="nightmare" data-name="crying child"><span>Crying Child</span></article><article class="roster-name character" data-kind="nightmare" data-name="fredbear"><span>Fredbear</span></article></div></div>
@@ -225,6 +230,7 @@ const menu=document.getElementById('menu'),links=document.getElementById('links'
 // Load each character's own lead image from that character's FNAF Wiki page.
 // This avoids guessed filenames and keeps the image tied to the matching character entry.
 const wikiAliases={
+ "phone guy":["Phone Guy"],
  "freddy fazbear":["Freddy Fazbear"],
  "the puppet / marionette":["The Puppet","Marionette"],
  "balloon boy (bb)":["Balloon Boy"],
@@ -290,6 +296,7 @@ const jumpscareAudioCache=new Map();
 let activeJumpscareAudio=null;
 const characterAudioFor=(card)=>{
  const name=(card.dataset.name||'').toLowerCase();
+ if(name==='phone guy')return {type:'voice',label:'صوت رجل الهاتف',text:'Hello, hello. Welcome to the Fazbear archive. Keep your eyes on the cameras, explore the characters, and remember: have a safe and wonderful visit.'};
  // Human characters with recorded dialogue use their own voice clips, never a generic jumpscare.
  if(name==='michael afton')return {type:'voice',file:'Michael.ogg',label:'صوت مايكل الأصلي'};
  if(name==='elizabeth afton')return {type:'voice',file:'DaughterLine 1.oga',label:'صوت إليزابيث الأصلي'};
@@ -331,6 +338,28 @@ const addJumpscareButton=(card,label)=>{
  const button=document.createElement('button');
  button.type='button';button.className='jumpscare-btn';button.disabled=true;button.textContent='جارٍ تجهيز الصوت الأصلي...';
  button.setAttribute('aria-label','تشغيل '+sound.label+' لشخصية '+label);
+ if(sound.type==='voice'){
+  button.disabled=false;
+  button.textContent='▶ استمع إلى رجل الهاتف';
+  button.addEventListener('click',()=>{
+   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+    button.textContent='الصوت غير مدعوم في هذا المتصفح';return;
+   }
+   window.speechSynthesis.cancel();
+   const spoken=new SpeechSynthesisUtterance(sound.text);
+   spoken.lang='en-US';spoken.rate=.9;spoken.pitch=.82;spoken.volume=1;
+   spoken.onstart=()=>{button.textContent='■ إيقاف صوت رجل الهاتف'};
+   spoken.onend=()=>{button.textContent='↻ إعادة تشغيل صوت رجل الهاتف'};
+   spoken.onerror=()=>{button.textContent='تعذر تشغيل الصوت — حاول مجددًا'};
+   if(button.dataset.speaking==='yes'){window.speechSynthesis.cancel();button.dataset.speaking='no';button.textContent='▶ استمع إلى رجل الهاتف';return;}
+   button.dataset.speaking='yes';
+   spoken.onend=()=>{button.dataset.speaking='no';button.textContent='↻ إعادة تشغيل صوت رجل الهاتف'};
+   spoken.onerror=()=>{button.dataset.speaking='no';button.textContent='تعذر تشغيل الصوت — حاول مجددًا'};
+   window.speechSynthesis.speak(spoken);
+  });
+  card.appendChild(button);
+  return;
+ }
  let audioUrl=null;
  getJumpscareAudioUrl(sound.file).then(url=>{
   audioUrl=url;button.disabled=false;button.textContent='▶ تشغيل '+sound.label;
