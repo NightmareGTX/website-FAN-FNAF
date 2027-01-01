@@ -209,6 +209,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 .character[data-name="freddy bully"] a{
  background:radial-gradient(ellipse at center,#272727 0%,#090909 78%);
 }
+
+/* Cinematic attention pass: moving scan glow and stronger hero focus, without background music. */
+.hero h1 span{animation:heroSignal 3.6s ease-in-out infinite;text-shadow:0 0 18px #ed354b66,0 0 42px #ed354b33}
+.hero .eyebrow{display:inline-block;text-shadow:0 0 14px #f4b94266;animation:eyebrowFlicker 5s steps(1,end) infinite}
+.poster{box-shadow:0 20px 60px #000b,0 0 0 1px #ed354b33,0 0 38px #ed354b18}
+.poster:before{animation:orbitGlow 6s ease-in-out infinite alternate,heroSweep 8s linear infinite}
+@keyframes heroSignal{0%,100%{filter:brightness(1);text-shadow:0 0 18px #ed354b66,0 0 42px #ed354b33}50%{filter:brightness(1.28);text-shadow:0 0 24px #ff5367aa,0 0 58px #ed354b55}}
+@keyframes eyebrowFlicker{0%,94%,97%,100%{opacity:1}95%,96%{opacity:.68}}
+@keyframes heroSweep{from{rotate:0deg}to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.hero h1 span,.hero .eyebrow,.poster:before{animation:none!important}}
 </style>
 </head>
 <body>
